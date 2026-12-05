@@ -68,7 +68,8 @@ foreach ($projects as $p) {
 }
 ?>
   <script type="application/ld+json"><?= json_encode($collection, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
-  <link rel="stylesheet" href="css/style.css?v=1.5.3">
+  <link rel="stylesheet" href="css/style.css?v=1.5.4">
+  <link rel="stylesheet" href="css/card-hand.css?v=1.0.0">
   <style>
     .page-hero {
       padding: 52px 40px 44px;
@@ -298,7 +299,10 @@ foreach ($data['specialer'] ?? [] as $s):
   <footer id="global-footer" class="footer"></footer>
 
 
-  <script src="js/main.js?v=1.5.3"></script>
+  <script src="js/card-hand.js?v=1.0.0"></script>
+
+
+  <script src="js/main.js?v=1.5.4"></script>
   <script>
     function esc(str) {
       if (!str) return '';

@@ -1,0 +1,282 @@
+/* ============================================================
+   KORT-HÅNDEN — widget til "Kort fortalt" (js/card-hand.js)
+   ============================================================
+   Profilkortene som en hånd spillekort. Bruges på forsiden og på
+   about, cv og projects.
+
+   SÅDAN RETTER DU:
+   - Størrelse, vifte og papir: skift værdierne under INDSTILLINGER.
+   - Farver i mørk og lys tilstand: under FARVER.
+   - Kulører, hjørnebogstav og tekster: øverst i js/card-hand.js.
+   Husk at sætte ?v= op i <link>-tagget, når filen ændres.
+
+   Opbygning af ét kort:
+     .hand-card              kortet (vifte, løft, træk)
+       .hand-card-body       det der vender (3D)
+         .card-front         forsiden: hjørneindeks, titel, stor kulør
+         .card-back          bagsiden: mønster + panel med teksten
+       .card-toggle          usynlig knap over hele kortet
+   ============================================================ */
+
+/* ---------- INDSTILLINGER ---------- */
+.card-hand {
+  --ch-card-w: 232px;        /* kortets bredde i vifte-visningen */
+  --ch-ratio: 5 / 7;         /* højde/bredde som et rigtigt spillekort */
+  --ch-radius: 12px;         /* hjørner som et spillekort (ca. 5 % af bredden) */
+  --ch-tilt: 2deg;           /* hvor meget hvert kort vipper i vifte */
+  --ch-arc: 3px;             /* hvor meget yderkortene sænkes (bue) */
+  --ch-lift: -18px;          /* løft ved hover/fokus */
+  --ch-lift-open: -30px;     /* løft for det vendte kort */
+  --ch-flip-time: 0.55s;     /* vendingens varighed */
+  --ch-frame-inset: 8px;     /* afstand fra kant til den indre ramme */
+  --ch-fan-from: 1180px;     /* (kun dokumentation: ret også @media nedenfor) */
+}
+
+/* ---------- FARVER (mørk tilstand er standard) ---------- */
+.card-hand {
+  --ch-paper: #17161b;                       /* kartonens farve */
+  --ch-grain: rgba(255,255,255,0.035);       /* papirets korn */
+  --ch-frame: rgba(255,255,255,0.14);        /* den indre ramme */
+  --ch-edge: rgba(255,255,255,0.12);         /* kortets yderkant */
+  --ch-shadow: rgba(0,0,0,0.45);
+  --ch-text: var(--text);
+  --ch-muted: var(--text-muted);
+  --ch-faint: var(--text-faint);
+}
+[data-theme="light"] .card-hand {
+  --ch-paper: #fdfcf8;
+  --ch-grain: rgba(70,50,20,0.05);
+  --ch-frame: rgba(0,0,0,0.16);
+  --ch-edge: rgba(0,0,0,0.14);
+  --ch-shadow: rgba(60,45,25,0.18);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .card-hand {
+    --ch-paper: #fdfcf8;
+    --ch-grain: rgba(70,50,20,0.05);
+    --ch-frame: rgba(0,0,0,0.16);
+    --ch-edge: rgba(0,0,0,0.14);
+    --ch-shadow: rgba(60,45,25,0.18);
+  }
+}
+/* Kulørens farve pr. kort: ♦ blå = fag, ♥ grøn = menneske, ♠ neutral */
+.hand-card { --ch-suit: var(--text-faint); }
+.hand-card.accent-blue  { --ch-suit: var(--blue); }
+.hand-card.accent-green { --ch-suit: var(--green); }
+
+/* ============================================================
+   Herunder behøver du normalt ikke rette noget.
+   ============================================================ */
+
+/* ---------- Hånden (vifte fra 1180px) ----------
+   --m er overlappet mellem kortene, regnet ud fra skærmbredden (med luft
+   til de vippede yderkort), så alle kort altid kan være der. Højre nabo
+   dækker kortets højre kant — derfor sidder hjørneindekset til venstre,
+   ligesom når man holder rigtige kort. */
+.card-hand {
+  --m: clamp(-30px, calc((100vw - 200px - var(--n, 6) * var(--ch-card-w)) / (2 * var(--n, 6))), 6px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  /* plads reserveret før indholdet er hentet (ingen layout-hop) */
+  min-height: calc(var(--ch-card-w) * 1.4 + 88px);
+  padding: 48px 40px 40px;
+  margin: 0;
+  overflow-x: clip; /* sikkerhedsnet: siden må aldrig kunne scrolles sidelæns */
+}
+.hand-card {
+  --off: calc(var(--i) - (var(--n, 6) - 1) / 2);
+  --tilt: calc(var(--off) * var(--ch-tilt));
+  --lift: 0px;
+  position: relative;
+  flex: 0 0 var(--ch-card-w);
+  aspect-ratio: var(--ch-ratio);
+  margin-inline: var(--m);
+  perspective: 1400px;
+  transform-origin: 50% 100%;
+  transform: translateY(calc(var(--off) * var(--off) * var(--ch-arc) + var(--lift) + var(--drag, 0px))) rotate(var(--tilt));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: var(--i);
+}
+@media (hover: hover) {
+  .hand-card:hover { --lift: var(--ch-lift); --tilt: 0deg; z-index: 10; }
+}
+.hand-card:has(.card-toggle:focus-visible) { --lift: var(--ch-lift); --tilt: 0deg; z-index: 10; }
+.hand-card.is-dragging { transition: none; --tilt: 0deg; z-index: 10; }
+.hand-card.is-flipped { --lift: var(--ch-lift-open); --tilt: 0deg; z-index: 20; }
+
+.hand-card-body {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transition: transform var(--ch-flip-time) cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.hand-card.is-flipped .hand-card-body { transform: rotateY(180deg); }
+
+/* ---------- Kartonen: papir, korn og indre ramme ---------- */
+.card-face {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  background-color: var(--ch-paper);
+  background-image: radial-gradient(var(--ch-grain) 0.8px, transparent 1px);
+  background-size: 4px 4px;
+  border: 1px solid var(--ch-edge);
+  border-radius: var(--ch-radius);
+  box-shadow: -4px 8px 22px var(--ch-shadow), inset 0 1px 0 rgba(255,255,255,0.05);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+.card-front::before {
+  content: "";
+  position: absolute; inset: var(--ch-frame-inset);
+  border: 1px solid var(--ch-frame);
+  border-radius: calc(var(--ch-radius) - 4px);
+  pointer-events: none;
+}
+.hand-card.bento-featured .card-face { border-color: color-mix(in srgb, var(--ch-suit) 55%, transparent); }
+.hand-card:hover .card-face,
+.hand-card.is-flipped .card-face { border-color: var(--ch-suit); }
+
+/* ---------- Forsiden ---------- */
+.card-front {
+  padding: 22px 22px 20px;
+  /* højre kant ligger under naboen i vifte, så teksten holdes fri af den */
+  padding-right: max(22px, calc(22px - 2 * var(--m)));
+}
+/* Hjørneindeks: bogstav over kulør, øverst til venstre og spejlet nederst til højre */
+.card-index {
+  position: absolute; top: 14px; left: 14px;
+  display: flex; flex-direction: column; align-items: center;
+  width: 18px;
+  line-height: 1; color: var(--ch-suit);
+  font-weight: 700; font-size: 16px;
+  pointer-events: none;
+}
+.card-index-suit { font-size: 13px; margin-top: 3px; }
+.card-index-end {
+  top: auto; left: auto; bottom: 14px;
+  right: max(14px, calc(14px - 2 * var(--m)));
+  transform: rotate(180deg);
+}
+.card-hand .cell-label {
+  font-size: var(--fs-label);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ch-faint);
+  margin: 2px 0 18px 26px; /* ved siden af hjørneindekset */
+}
+.card-hand .cell-title {
+  font-size: 18px; font-weight: 600; line-height: 1.25;
+  letter-spacing: -0.02em; color: var(--ch-suit);
+  margin: 0 0 8px;
+}
+.hand-card:not(.accent-blue):not(.accent-green) .cell-title { color: var(--ch-text); }
+.card-hand .cell-sub { font-size: 14px; color: var(--ch-muted); }
+/* Stor, svag kulør midt på — som midterbilledet på et spillekort */
+.card-pip {
+  position: absolute; left: 50%; top: 64%;
+  transform: translate(-50%, -50%);
+  font-size: 84px; line-height: 1;
+  color: var(--ch-suit); opacity: 0.13;
+  pointer-events: none;
+}
+.card-hint {
+  margin-top: auto; padding-top: 12px;
+  font-size: 12px; letter-spacing: 0.02em;
+  color: var(--ch-suit);
+}
+.hand-card:not(.accent-blue):not(.accent-green) .card-hint { color: var(--blue); }
+
+/* ---------- Bagsiden: mønster i kanten, teksten på et roligt panel ---------- */
+.card-back {
+  transform: rotateY(180deg);
+  padding: 10px;
+  background-color: var(--ch-paper);
+  /* rudemønster som på bagsiden af et spillekort, i kortets kulørfarve */
+  background-image:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--ch-suit) 22%, transparent) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ch-suit) 22%, transparent) 0 1px, transparent 1px 7px);
+  background-size: auto;
+}
+.card-back-panel {
+  position: relative;
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 22px 16px 12px;
+  background-color: var(--ch-paper);
+  border: 1px solid var(--ch-frame);
+  border-radius: calc(var(--ch-radius) - 4px);
+  overflow-y: auto; /* lang tekst fra admin kan altid læses */
+}
+/* Monogram midt på panelets overkant */
+.card-monogram {
+  position: absolute; top: 2px; left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.18em;
+  color: var(--ch-suit);
+}
+.card-back .cell-label { margin: 6px 0 10px; }
+.card-hand .cell-desc { font-size: 13px; line-height: 1.5; color: var(--ch-muted); margin: 0; }
+.card-info {
+  margin: 12px 0 0; padding-top: 10px;
+  border-top: 1px solid var(--ch-frame);
+  font-size: 12.5px; color: var(--ch-muted);
+}
+
+/* Den skjulte side fjernes også for skærmlæsere og Tab, når vendingen er halvvejs */
+.card-back, .hand-card.is-flipped .card-front { visibility: hidden; transition: visibility 0s calc(var(--ch-flip-time) / 2); }
+.hand-card.is-flipped .card-back { visibility: visible; }
+
+/* ---------- Knappen over hele kortet ----------
+   Navnet er kortets titel (aria-labelledby). */
+.card-toggle {
+  position: absolute; inset: 0; z-index: 2;
+  width: 100%; height: 100%;
+  background: transparent; border: 0;
+  /* !important er nødvendigt: alle knapper får pilleform med !important (style.css, button-reglen) */
+  border-radius: var(--ch-radius) !important;
+  cursor: grab; touch-action: pan-x pan-y;
+}
+.hand-card.is-flipped .card-toggle { cursor: pointer; }
+.hand-card.is-dragging .card-toggle { cursor: grabbing; }
+.card-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+/* ---------- Under 1180px: en række kort, man swiper i ---------- */
+@media (max-width: 1179px) {
+  .card-hand {
+    --ch-card-w: min(72vw, 260px);
+    --m: 0px;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: calc(var(--ch-card-w) * 1.4 + 52px);
+    padding: 24px 20px 28px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .card-hand::-webkit-scrollbar { display: none; }
+  /* Med mus kan man ikke swipe: vis en tynd scrollbar som tegn på flere kort */
+  @media (hover: hover) and (pointer: fine) {
+    .card-hand { scrollbar-width: thin; }
+    .card-hand::-webkit-scrollbar { display: block; height: 6px; }
+    .card-hand::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 3px; }
+  }
+  .hand-card, .hand-card.is-flipped {
+    margin: 0; transform: none; scroll-snap-align: start;
+  }
+  .card-toggle { cursor: pointer; }
+}
+
+/* ---------- Reduceret bevægelse: ingen vifte, løft eller 3D-vending ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hand-card, .hand-card:hover, .hand-card.is-flipped { transform: none; transition: none; }
+  .hand-card-body, .hand-card.is-flipped .hand-card-body { transform: none; transition: none; }
+  .card-back { transform: none; }
+  .card-back, .hand-card.is-flipped .card-front { transition: none; }
+  .card-front { visibility: visible; }
+  .hand-card.is-flipped .card-front, .card-back { visibility: hidden; }
+  .hand-card.is-flipped .card-back { visibility: visible; }
+}
