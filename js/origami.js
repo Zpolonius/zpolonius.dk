@@ -90,6 +90,9 @@
   const defs = svgEl('defs');
   defs.appendChild(grad);
   const trail = svgEl('path', { class: 'origami-trail' });
+  // Sporet bag fuglen tegnes ikke — fuglen flyver uden linje. Stien beholdes
+  // usynlig i DOM'en, fordi getTotalLength() bruges til at kalibrere ruten.
+  trail.style.stroke = 'none';
   route.append(defs, trail);
 
   // Fælles lag for rute og fugl: klipper alt, der stikker ud over skærmkanten
@@ -140,7 +143,7 @@
   const state = {
     samples: [], knots: [], total: 0, start: null, end: null,
     arrive: 0, cur: 0, lastY: window.scrollY, vel: 0, dir: 1, face: 1,
-    frame: null, active: false, flyUntil: 0, returnTo: null, lastT: 0
+    frame: null, lastT: 0, active: false, flyUntil: 0, returnTo: null
   };
 
   // Dokument-position uden transforms (scroll-reveal forskyder sektioner midlertidigt)
@@ -179,29 +182,10 @@
       start = { x: narrow ? lane : r.right + 48, y: docTop(cue) + cue.offsetHeight / 2 - birdSize() * 0.3 };
     }
 
-    // Hvilepunkter: fuglen bliver i højre margen og sætter sig på stregen
-    // over hver sektionsoverskrift. Før krydsede den hele siden ved hver
-    // overskrift, og det gav en hurtig, svimmel zigzag frem og tilbage.
-    // Fuglen må ikke sidde oven på et link eller en knap (fx "Se alle"): det ser
-    // rodet ud, og et klik dér ville ramme fuglen. Vi måler derfor, hvad den dækker.
-    // Den roterede fugl fylder ca. 1,4 x sin størrelse, og x holdes inden for
-    // skærmen ligesom i tick(). Lodret bruges docTop(), da scroll-reveal
-    // forskyder elementer midlertidigt.
-    const size = birdSize();
-    const edge = size * 0.75 + 2;
-    const blockers = [...document.querySelectorAll('main a, main button, main input, main .section-title')]
-      .map(el => ({ el, r: el.getBoundingClientRect() }))
-      .filter(({ r }) => r.width && r.height)
-      .map(({ el, r }) => { const t = docTop(el); return { l: r.left, r: r.right, t, b: t + r.height }; });
-    const covered = (x, y) => {
-      const bx = clamp(x, edge, W - edge);
-      const box = { l: bx - size * 0.7, r: bx + size * 0.7, t: y - size * 0.52, b: y + size * 0.86 };
-      return blockers.reduce((sum, r) => {
-        const w = Math.min(r.r, box.r) - Math.max(r.l, box.l);
-        const h = Math.min(r.b, box.b) - Math.max(r.t, box.t);
-        return sum + (w > 0 && h > 0 ? w * h : 0);
-      }, 0);
-    };
+    // Hvilepunkter: i højre side af hver synlig sektionsoverskrift, foran
+    // "Se alle →"-linket. Fuglen bliver tæt på sin margen, så ruten ikke er
+    // meget længere end scrollet — før satte den sig lige efter teksten i
+    // venstre side og måtte krydse hele siden to gange pr. sektion.
     const perches = [];
     document.querySelectorAll('main .section-title').forEach(h => {
       if (!h.offsetParent || !h.textContent.trim()) return;
@@ -213,6 +197,13 @@
         const y = [line - off, line + off].find(v => covered(lane, v) === 0);
         if (y !== undefined) { perches.push({ x: lane, y }); break; }
       }
+      const link = header.querySelector('.section-link');
+      // Aldrig oven på selve overskriften, hvis den er lang
+      const range = document.createRange();
+      range.selectNodeContents(h);
+      const textEnd = range.getBoundingClientRect().right + 42;
+      const x = Math.min(lane, Math.max(textEnd, link ? link.getBoundingClientRect().left - 44 : W - 90));
+      perches.push({ x, y: docTop(h) + h.offsetHeight / 2 - birdSize() * 0.3 });
     });
 
     // Slut: midt på sedlen
@@ -356,7 +347,7 @@
     if (state.active && !state.frame) state.frame = requestAnimationFrame(tick);
   }
 
-  function tick() {
+  function tick(now) {
     state.frame = null;
     if (!state.total) return;
     const sy = window.scrollY;
@@ -366,17 +357,10 @@
     if (Math.abs(dy) > 0.5) state.dir = dy > 0 ? 1 : -1;
 
     const target = lenForScroll();
-    // Blød opfølgning med en fartgrænse: tæt på flyver fuglen højst MAX_SPEED
-    // px/ms langs ruten, så den glider roligt i stedet for at fare hen over
-    // skærmen. Er den langt bagud (End-tasten, klik på fuglen), stiger grænsen
-    // jævnt med afstanden, så den hurtigt indhenter (End-tasten: sedlen er
-    // foldet ud efter ca. 1,7 sek.).
-    const now = performance.now();
-    const dt = Math.min(50, now - (state.lastT || now - 16));
+    // Samme blødhed på 60, 120 og 144 Hz (svarer til 14 % pr. frame ved 60 Hz)
+    const dt = state.lastT && now - state.lastT < 100 ? now - state.lastT : 1000 / 60;
     state.lastT = now;
-    const gap = target - state.cur;
-    const cap = Math.max(MAX_SPEED, Math.abs(gap) / CATCH_UP) * dt;
-    state.cur += clamp(gap * 0.1, -cap, cap);
+    state.cur = mix(state.cur, target, 1 - Math.pow(0.86, dt * 60 / 1000));
     const settled = Math.abs(target - state.cur) < 0.5;
     if (settled) state.cur = target;
     trail.style.strokeDashoffset = state.total - state.cur;

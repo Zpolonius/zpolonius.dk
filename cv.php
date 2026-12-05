@@ -53,7 +53,7 @@ $recs = array_slice(array_values(array_filter($cv['recommendations'] ?? [], func
     ]
   }
   </script>
-  <link rel="stylesheet" href="css/style.css?v=1.5.0">
+  <link rel="stylesheet" href="css/style.css?v=1.5.2">
   <style>
     /* CV SPECIFIC REFINEMENTS */
     .page-hero {
@@ -505,7 +505,7 @@ $recs = array_slice(array_values(array_filter($cv['recommendations'] ?? [], func
 
   <!-- KOMPETENCER -->
   <div class="section-header">
-    <h2 class="section-title">Kernerkompetencer</h2>
+    <h2 class="section-title">Kernekompetencer</h2>
   </div>
   <div class="skills-strip" id="skillsStrip">
     <!-- Rendered dynamically by JS -->
@@ -582,7 +582,7 @@ $recs = array_slice(array_values(array_filter($cv['recommendations'] ?? [], func
   <footer id="global-footer" class="footer"></footer>
 
 
-  <script src="js/main.js?v=1.5.0"></script>
+  <script src="js/main.js?v=1.5.2"></script>
   <script>
     function esc(str) {
       if (!str) return '';
