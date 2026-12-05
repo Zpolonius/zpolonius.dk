@@ -237,7 +237,6 @@ function initSharedLayout() {
   const ctaBar = document.getElementById('global-cta-bar');
   const menu = document.getElementById('global-menu');
   const bentoGlobal = document.getElementById('global-bento');
-  const detailPanelGlobal = document.getElementById('global-detail-panel');
 
   const navHtml = `
     <nav class="nav">
@@ -449,24 +448,6 @@ function initSharedLayout() {
       <div class="card-hand" id="bentoGrid" aria-busy="true"></div>
     </section>`;
   
-  const detailPanelHtml = `
-    <div class="detail-panel" id="detailPanel">
-      <div class="detail-content">
-        <div class="detail-header">
-          <div class="tag tag-ai" id="dTag"></div>
-          <h2 class="detail-title" id="dTitle"></h2>
-        </div>
-        <div class="detail-body">
-          <p class="detail-desc" id="dDesc"></p>
-          <div class="detail-actions">
-            <a href="#" class="detail-btn" id="dBtn" style="display:none;">Se mere</a>
-            <button class="detail-close" onclick="closeDetail()">Luk ✕</button>
-          </div>
-        </div>
-        <div class="detail-meta" id="dMeta"></div>
-      </div>
-    </div>
-  `;
 
   if (header) header.innerHTML = navHtml;
   if (footer) footer.innerHTML = footerHtml;
@@ -476,7 +457,6 @@ function initSharedLayout() {
   if (ctaBar) ctaBar.innerHTML = ctaBarHtml;
   if (menu) menu.innerHTML = menuHtml;
   if (bentoGlobal) bentoGlobal.innerHTML = bentoHtml;
-  if (detailPanelGlobal) detailPanelGlobal.innerHTML = detailPanelHtml;
 
   initSkipLink();
   initCtaVisibility();
@@ -568,47 +548,6 @@ window.initGlobalBento = function() {
         render(data);
       });
   }
-};
-
-window.toggleBentoExpand = function(el) {
-  const isExpanded = el.classList.contains('expanded');
-  document.querySelectorAll('.bento-cell').forEach(c => c.classList.remove('expanded', 'selected'));
-  if (!isExpanded) {
-    el.classList.add('expanded');
-  }
-};
-
-window.openDetail = function(index) {
-  if (!window.contentData) return;
-  const d = window.contentData.bento[index];
-  if (!d) return;
-  
-  const tag = document.getElementById('dTag');
-  const title = document.getElementById('dTitle');
-  const desc = document.getElementById('dDesc');
-  const panel = document.getElementById('detailPanel');
-  
-  if (tag) tag.textContent = d.label;
-  if (title) title.textContent = d.value;
-  if (desc) desc.textContent = d.desc;
-  
-  if (panel) {
-    panel.classList.add('active');
-  }
-  
-  document.querySelectorAll('.bento-cell').forEach(c => c.classList.remove('selected', 'expanded'));
-  if (window.event && window.event.currentTarget) {
-    window.event.currentTarget.classList.add('selected');
-  }
-  
-  const meta = document.getElementById('dMeta');
-  if (meta) meta.innerHTML = `<div class="detail-row"><span class="detail-key">Info</span><span class="detail-val">${esc(d.info_val || d.sub)}</span></div>`;
-};
-
-window.closeDetail = function() {
-  const panel = document.getElementById('detailPanel');
-  if (panel) panel.classList.remove('active');
-  document.querySelectorAll('.bento-cell').forEach(c => c.classList.remove('selected'));
 };
 
 /* ---- TYPEWRITER ---- */
