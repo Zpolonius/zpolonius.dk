@@ -649,6 +649,8 @@ textarea.input { resize: none; height: 100px; line-height: 1.6; }
   .bento-grid { grid-template-columns: 1fr; } 
 }
 
+/* Profilkortene ("Kort fortalt") har deres eget stylesheet: css/card-hand.css */
+
 @media (max-width: 768px) {
   html {
     scroll-snap-type: y proximity;

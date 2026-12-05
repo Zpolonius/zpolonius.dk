@@ -84,14 +84,16 @@
 
   <!-- Resource Prioritization -->
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" as="style">
-  <link rel="preload" href="css/style.css?v=1.5.2" as="style">
+  <link rel="preload" href="css/style.css?v=1.5.4" as="style">
 
   <!-- Preconnect for faster font loading -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=1.5.2">
+  <link rel="stylesheet" href="css/style.css?v=1.5.4">
+
+  <link rel="stylesheet" href="css/card-hand.css?v=1.0.0">
   <style>
     /* ---- HERO ----
        Fuldbredde-hero med fritlagt portræt. Tekstsøjlen har sit eget felt til
@@ -843,11 +845,7 @@
   <!-- BENTO GRID — synlig H2 over profilkortene (roadmap N3) -->
   <section class="bento-section" aria-labelledby="bentoTitle">
   <div class="section-header"><h2 class="section-title" id="bentoTitle">Kort fortalt</h2></div>
-  <div class="bento-grid" id="bentoGrid">
-    <div class="bento-cell" style="height: 180px; background: var(--bg-card); opacity: 0.5;"></div>
-    <div class="bento-cell" style="height: 180px; background: var(--bg-card); opacity: 0.5;"></div>
-    <div class="bento-cell" style="height: 180px; background: var(--bg-card); opacity: 0.5;"></div>
-  </div>
+  <div class="card-hand" id="bentoGrid" aria-busy="true"></div>
   </section>
 
   <!-- ANBEFALINGER -->
@@ -963,8 +961,9 @@
   <!-- SHARED FOOTER -->
   <footer id="global-footer" class="footer"></footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
-  <script src="js/main.js?v=1.5.2"></script>
+  <script src="js/card-hand.js?v=1.0.0"></script>
+
+  <script src="js/main.js?v=1.5.4"></script>
   <script src="js/origami.js?v=1.0.6"></script>
   <script>
     // Sikkerheds-funktioner
@@ -1024,31 +1023,8 @@
         }
       }
 
-      // Bento Grid
-      const bentoGrid = document.getElementById('bentoGrid');
-      if (bentoGrid) {
-        const items = data.bento || [];
-        bentoGrid.innerHTML = items.map((b, idx) => `
-          <div class="bento-cell fade-up fade-up-${idx+1} ${b.accent && b.accent !== 'none' ? 'accent-' + b.accent : ''}${b.featured ? ' bento-featured' : ''}" tabindex="0" role="button" aria-expanded="false">
-            <div class="cell-label">${esc(b.label)}</div>
-            <h3 class="cell-title">${esc(b.value)}</h3>
-            <div class="cell-sub">${esc(b.sub)}</div>
-            <div class="cell-desc">${esc(b.desc)}</div>
-            <span class="cell-arrow">${esc(b.cta || 'Læs mere →')}</span>
-          </div>
-        `).join('');
-        
-        bentoGrid.querySelectorAll('.bento-cell').forEach(el => {
-          const toggle = () => {
-            const open = el.classList.toggle('expanded');
-            el.setAttribute('aria-expanded', open ? 'true' : 'false');
-          };
-          el.addEventListener('click', toggle);
-          el.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-          });
-        });
-      }
+      // Profilkort ("Kort fortalt") — tegnes af widgetten i js/card-hand.js
+      window.renderCardHand && window.renderCardHand(document.getElementById('bentoGrid'), data.bento);
 
       // Projects
       const projGrid = document.getElementById('featuredProjects');

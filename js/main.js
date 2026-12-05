@@ -446,7 +446,7 @@ function initSharedLayout() {
   const bentoHtml = `
     <section class="bento-section" aria-labelledby="bentoTitle">
       <div class="section-header"><h2 class="section-title" id="bentoTitle">Kort fortalt</h2></div>
-      <div class="bento-grid" id="bentoGrid"></div>
+      <div class="card-hand" id="bentoGrid" aria-busy="true"></div>
     </section>`;
   
   const detailPanelHtml = `
@@ -555,25 +555,8 @@ window.initGlobalBento = function() {
   const bGrid = document.getElementById('bentoGrid');
   if (!bGrid) return;
 
-  const render = (data) => {
-    bGrid.innerHTML = data.bento.map((b, i) => `
-      <div class="bento-cell ${b.accent && b.accent !== 'none' ? 'accent-' + b.accent : ''}${b.featured ? ' bento-featured' : ''}" tabindex="0" 
-           onclick="window.innerWidth <= 768 ? toggleBentoExpand(this) : openDetail('${i}')" 
-           onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.innerWidth <= 768 ? toggleBentoExpand(this) : openDetail('${i}'); }">
-        <div class="cell-label">${esc(b.label)}</div>
-        <h3 class="cell-title">${esc(b.value)}</h3>
-        <div class="cell-sub">${esc(b.sub)}</div>
-        <div class="cell-desc">${esc(b.desc)}</div>
-        <span class="cell-arrow">${esc(b.cta || 'Mere →')}</span>
-      </div>
-    `).join('');
-    
-    if (typeof VanillaTilt !== 'undefined') {
-      VanillaTilt.init(document.querySelectorAll(".bento-cell"), {
-        max: 5, speed: 400, glare: true, "max-glare": 0.08, scale: 1.02
-      });
-    }
-  };
+  // Kortene tegnes af widgetten i js/card-hand.js
+  const render = data => window.renderCardHand && window.renderCardHand(bGrid, data.bento);
 
   if (window.contentData) {
     render(window.contentData);
