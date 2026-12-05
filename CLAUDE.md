@@ -29,6 +29,8 @@ Three layers:
 
 **Shared frontend bootstrap** (`js/main.js`): On every page, `DOMContentLoaded` triggers `loadContentData()` → fetch `content.json` → `initSharedLayout()` (nav/footer) → page-specific renderers → theme, analytics, cookie consent, parallax, transitions.
 
+**Profile cards widget** ("Kort fortalt"): `css/card-hand.css` + `js/card-hand.js`, entry point `window.renderCardHand(container, data.bento)`. Used on the front page and on about/cv/projects. Settings live at the top of each file (CSS custom properties, JS `CONFIG`). Bump their `?v=` on all four pages when they change.
+
 ## Content Data Model
 
 `data/content.json` is the single source of truth. Top-level keys: `site`, `hero`, `specialer`, `bento`, `om`, `projects`, `cv` (contains `jobs`, `education`, `recommendations`). The admin panel saves the entire object atomically via `api/save.php`, which also writes a `.bak` backup.

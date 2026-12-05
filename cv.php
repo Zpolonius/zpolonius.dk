@@ -299,21 +299,8 @@ $recs = array_slice(array_values(array_filter($cv['recommendations'] ?? [], func
     /* CSS flyttet til style.css for konsistens */
 
     /* ---- BENTO DETAIL ---- */
-    .detail-panel { display: none; border-bottom: 0.5px solid var(--border); background: var(--bg-card); }
-    .detail-panel.active { display: block; }
-    .detail-inner { padding: 36px 40px; display: grid; grid-template-columns: 1fr 320px; gap: 40px; }
-    .detail-tag { display: inline-block; font-size: var(--fs-label); letter-spacing: 0.15em; text-transform: uppercase; padding: 3px 8px; margin-bottom: 14px; border: 0.5px solid var(--border-blue); color: var(--blue); }
-    .detail-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 12px; line-height: 1.1; }
-    .detail-desc { font-size: 13px; color: var(--text-muted); line-height: 1.75; margin-bottom: 22px; }
-    .detail-close { background: transparent; color: var(--text-muted); border: 0.5px solid var(--border-md); padding: 9px 18px; font-size: 12px; transition: all 0.2s; border-radius: 4px; cursor: pointer; }
-    .detail-close:hover { color: var(--text); border-color: var(--blue); color: var(--blue); }
-    .detail-meta { display: flex; flex-direction: column; }
-    .detail-row { display: flex; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid var(--border); align-items: baseline; }
-    .detail-key { font-size: var(--fs-label); text-transform: uppercase; color: var(--text-faint); min-width: 80px; }
-    .detail-val { font-size: 13px; color: var(--text-muted); }
 
     @media (max-width: 768px) {
-      .detail-inner { grid-template-columns: 1fr; gap: 20px; padding: 24px 20px; }
       .timeline { grid-template-columns: 80px 1fr; }
       .timeline-year { padding: 24px 15px; }
       .timeline-content { padding: 24px 20px; }
@@ -575,7 +562,6 @@ $recs = array_slice(array_values(array_filter($cv['recommendations'] ?? [], func
 
   <!-- GLOBAL BENTO -->
   <div id="global-bento"></div>
-  <div id="global-detail-panel"></div>
 
   </main>
 
@@ -583,10 +569,10 @@ $recs = array_slice(array_values(array_filter($cv['recommendations'] ?? [], func
   <footer id="global-footer" class="footer"></footer>
 
 
-  <script src="js/card-hand.js?v=1.0.0"></script>
+  <script src="js/card-hand.js?v=1.0.1"></script>
 
 
-  <script src="js/main.js?v=1.5.4"></script>
+  <script src="js/main.js?v=1.5.5"></script>
   <script>
     function esc(str) {
       if (!str) return '';

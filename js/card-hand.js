@@ -23,7 +23,8 @@
     rank: card => (card.label || '').trim().charAt(0).toUpperCase(),
     // Monogram på bagsiden
     monogram: 'ZP',
-    // Små hjælpetekster (vises ikke for skærmlæsere)
+    // Små hjælpetekster (vises ikke for skærmlæsere). Forsidens tekst kan
+    // rettes pr. kort i admin ("Knaptekst"); står feltet tomt, bruges denne.
     hintFront: 'Træk kortet ↑',
     hintBack: '↓ Læg kortet tilbage',
     // Så langt (px) skal kortet trækkes op med musen, før det vendes
@@ -54,7 +55,7 @@
             <h3 class="cell-title" id="${id}Title">${esc(b.value)}</h3>
             <span class="cell-sub">${esc(b.sub)}</span>
             <span class="card-pip" aria-hidden="true">${suit}</span>
-            <span class="card-hint" aria-hidden="true">${esc(CONFIG.hintFront)}</span>${index(true)}
+            <span class="card-hint" aria-hidden="true">${esc((b.cta || '').trim() || CONFIG.hintFront)}</span>${index(true)}
           </div>
           <div class="card-face card-back" id="${id}Back">
             <div class="card-back-panel">
