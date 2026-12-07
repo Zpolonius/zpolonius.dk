@@ -238,7 +238,7 @@ foreach ($articles as $a) {
   <!-- SHARED FOOTER -->
   <footer id="global-footer" class="footer"></footer>
 
-  <script src="js/main.js?v=1.5.4"></script>
+  <script src="js/main.js?v=1.5.5"></script>
   <script>
     function esc(str) {
       if (!str) return '';

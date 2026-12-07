@@ -441,86 +441,6 @@
       .hero .scroll-hint { display: none; }
     }
 
-    /* ---- BENTO ---- */
-    /* CSS flyttet til style.css for konsistens */
-
-    /* ---- BENTO DETAIL HERO ---- */
-    .detail-panel {
-      display: none;
-      border-bottom: 0.5px solid var(--border);
-      background: var(--bg-card);
-    }
-    .detail-panel.active { display: block; }
-    .detail-inner {
-      padding: 36px 40px;
-      display: grid;
-      grid-template-columns: 1fr 320px;
-      gap: 40px;
-      align-items: start;
-    }
-    .detail-tag {
-      display: inline-block;
-      font-size: var(--fs-label);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      margin-bottom: 14px;
-      border: 0.5px solid var(--border-blue);
-      color: var(--blue);
-    }
-    .detail-title {
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      color: var(--text);
-      margin-bottom: 12px;
-      line-height: 1.1;
-    }
-    .detail-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.75;
-      margin-bottom: 22px;
-    }
-    .detail-actions { display: flex; gap: 10px; }
-    .detail-btn {
-      background: var(--blue-solid);
-      color: #fff;
-      border: none;
-      padding: 9px 18px;
-      font-size: 12px;
-      font-weight: 500;
-      transition: background 0.2s;
-    }
-    .detail-btn:hover { background: var(--blue-solid-hover); }
-    .detail-close {
-      background: transparent;
-      color: var(--text-muted);
-      border: 0.5px solid var(--border-md);
-      padding: 9px 18px;
-      font-size: 12px;
-      transition: all 0.2s;
-    }
-    .detail-close:hover { color: var(--text); border-color: var(--border-md); background: rgba(0,0,0,0.05); }
-    .detail-meta { display: flex; flex-direction: column; }
-    .detail-row {
-      display: flex;
-      gap: 12px;
-      padding: 12px 0;
-      border-bottom: 0.5px solid var(--border);
-      align-items: baseline;
-    }
-    .detail-row:last-child { border-bottom: none; }
-    .detail-key {
-      font-size: var(--fs-label);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-faint);
-      min-width: 80px;
-      flex-shrink: 0;
-    }
-    .detail-val { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
-
     /* ---- PROJECTS ---- */
     .proj-grid {
       display: grid;
@@ -961,9 +881,9 @@
   <!-- SHARED FOOTER -->
   <footer id="global-footer" class="footer"></footer>
 
-  <script src="js/card-hand.js?v=1.0.0"></script>
+  <script src="js/card-hand.js?v=1.0.1"></script>
 
-  <script src="js/main.js?v=1.5.4"></script>
+  <script src="js/main.js?v=1.5.5"></script>
   <script src="js/origami.js?v=1.0.6"></script>
   <script>
     // Sikkerheds-funktioner
