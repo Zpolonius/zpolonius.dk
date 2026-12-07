@@ -227,6 +227,36 @@ function initPageTransitions() {
 
 window.contentData = null; // Global cache for bento & common data
 
+/* ---- TILBUD (OFFERS) ----
+   Sidens primære tilbud styrer tekster på menuknap, flydende knap, bundmenu og
+   kontaktvinduets titel. Standard er "checkout" (uændret på alle sider). En side
+   vælger et andet tilbud med <body data-offer="ai">. Knapper i et tilbud med
+   topic bærer data-topic, og openContact() forhåndsvælger det matchende emne. */
+const OFFERS = {
+  checkout: {
+    navBtn: 'Tjek min checkout →',
+    floating: 'Tjek min checkout →',
+    bottomAria: 'Kontakt – tjek min checkout',
+    topic: '',
+    title: 'En god kop kaffe<br>og et ærligt blik på din checkout'
+  },
+  ai: {
+    navBtn: 'Kom i gang med AI →',
+    floating: 'Kom i gang med AI →',
+    bottomAria: 'Kontakt – kom i gang med AI',
+    topic: 'AI & automation',
+    title: 'En god kop kaffe<br>og en snak om AI'
+  }
+};
+
+function getOffer() {
+  const key = document.body && document.body.dataset ? document.body.dataset.offer : '';
+  return Object.prototype.hasOwnProperty.call(OFFERS, key) ? OFFERS[key] : OFFERS.checkout;
+}
+
+// Kontaktvinduets standardtitel for denne side (sat da layoutet blev tegnet)
+let defaultContactTitle = OFFERS.checkout.title;
+
 /* ---- SHARED LAYOUT SYSTEM ---- */
 function initSharedLayout() {
   const header = document.getElementById('global-header');
@@ -238,6 +268,10 @@ function initSharedLayout() {
   const menu = document.getElementById('global-menu');
   const bentoGlobal = document.getElementById('global-bento');
 
+  const offer = getOffer();
+  defaultContactTitle = offer.title;
+  const topicAttr = offer.topic ? ` data-topic="${esc(offer.topic)}"` : '';
+
   const navHtml = `
     <nav class="nav">
       <a href="/" class="nav-logo">Z<span>.</span>Polonius</a>
@@ -248,6 +282,7 @@ function initSharedLayout() {
         <li class="nav-secondary"><a href="about">Om mig</a></li>
         <li class="nav-secondary"><a href="cv">CV & Erfaring</a></li>
         <li class="nav-secondary"><a href="recommendations">Anbefalinger</a></li>
+        <li class="nav-secondary"><a href="vibe">Vibe-kode</a></li>
         <li class="nav-secondary"><a href="vacation-reply">Ferie-autosvar 🏖</a></li>
         <li><a href="#" data-contact data-track="contact-open-header">Kontakt</a></li>
       </ul>
@@ -257,7 +292,7 @@ function initSharedLayout() {
           <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
         <button class="theme-switch" onclick="toggleTheme()" title="Skift tema">☀</button>
-        <button class="nav-btn desktop-only" data-contact data-track="contact-open-header-cta">Tjek min checkout →</button>
+        <button class="nav-btn desktop-only" data-contact${topicAttr} data-track="contact-open-header-cta">${offer.navBtn}</button>
       </div>
     </nav>
   `;
@@ -273,6 +308,7 @@ function initSharedLayout() {
       <li><a href="about">Om mig</a></li>
       <li><a href="cv">CV & Erfaring</a></li>
       <li><a href="recommendations">Anbefalinger</a></li>
+      <li><a href="vibe">Vibe-kode</a></li>
       <li><a href="vacation-reply">Ferie-autosvar 🏖</a></li>
       <li class="mobile-only"><a href="#" data-contact data-track="contact-open-mobile">Kontakt</a></li>
     </ul>
@@ -299,6 +335,7 @@ function initSharedLayout() {
         <li><a href="insights">Indsigter</a></li>
         <li><a href="cv">CV & Erfaring</a></li>
         <li><a href="recommendations">Anbefalinger</a></li>
+        <li><a href="vibe">Vibe-kode</a></li>
       </ul>
     </div>
 
@@ -339,7 +376,7 @@ function initSharedLayout() {
           <div class="modal-header">
             <div>
               <div class="modal-label">Kontakt</div>
-              <div class="modal-title">En god kop kaffe<br>og et ærligt blik på din checkout</div>
+              <div class="modal-title">${offer.title}</div>
               <div class="modal-sub">Jeg svarer når kaffen er klar.</div>
             </div>
             <button class="modal-close" onclick="closeContact()">✕</button>
@@ -412,7 +449,7 @@ function initSharedLayout() {
         <span class="bottom-nav-label">Indsigter</span>
       </a>
       <div class="bottom-nav-divider"></div>
-      <button class="bottom-nav-contact" data-contact-mobile data-track="contact-open-bottom-nav" aria-label="Kontakt – tjek min checkout">
+      <button class="bottom-nav-contact" data-contact-mobile${topicAttr} data-track="contact-open-bottom-nav" aria-label="${offer.bottomAria}">
         <span class="bottom-nav-icon">✉</span>
         <span class="bottom-nav-label">Kontakt</span>
       </button>
@@ -425,9 +462,9 @@ function initSharedLayout() {
   `;
 
   const floatingCtaHtml = `
-    <button class="floating-cta" data-contact data-track="contact-open-floating">
+    <button class="floating-cta" data-contact${topicAttr} data-track="contact-open-floating">
       <img class="floating-cta-avatar" src="assets/photo/avatar.jpg" alt="Zacharias Polonius" onerror="this.style.display='none'">
-      Tjek min checkout →
+      ${offer.floating}
     </button>
   `;
 
@@ -477,28 +514,34 @@ function initSharedLayout() {
    - Den flydende knap skjules, så længe en anden kontaktknap er i billedet,
      og på forsiden indtil man har scrollet forbi hero'en.
    Klasserne sættes på <body>, og selve skjulningen ligger i style.css. */
-const PAGE_HERO_CTA = '.hero-btn-primary, .about-hero-btn-p';
+const PAGE_HERO_CTA = '.hero-btn-primary, .about-hero-btn-p, .vibe-cta';
 const INLINE_CTAS = '.nav-btn, .hero-btn-primary, .about-hero-btn-p, ' +
-  '.cta-bar-central .btn-primary, .detail-cta .btn-primary, .origami-note';
+  '.cta-bar-central .btn-primary, .detail-cta .btn-primary, .origami-note, .vibe-cta';
 
 function initCtaVisibility() {
   if (!('IntersectionObserver' in window)) return; // gammel browser: alle knapper som før
   const body = document.body;
   const heroCta = document.querySelector(PAGE_HERO_CTA);
+  // En CTA som siden har skjult (fx finale-knappen på /vibe før den vises) tæller ikke som "i billedet"
+  const live = el => !el.classList.contains('is-hidden');
   const hero = document.querySelector('.hero');
 
   // Startværdier svarer til en frisk indlæsning øverst på siden, så
   // knapperne ikke blinker frem, før observeren har meldt tilbage.
   body.classList.add('inline-cta-in-view');
-  if (heroCta) body.classList.add('hero-cta-in-view');
+  if (heroCta && live(heroCta)) body.classList.add('hero-cta-in-view');
   if (hero) body.classList.add('has-hero');
 
   const inView = new Set();
+  const update = () => {
+    body.classList.toggle('inline-cta-in-view', [...inView].some(live));
+    if (heroCta) body.classList.toggle('hero-cta-in-view', inView.has(heroCta) && live(heroCta));
+  };
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
-    body.classList.toggle('inline-cta-in-view', inView.size > 0);
-    if (heroCta) body.classList.toggle('hero-cta-in-view', inView.has(heroCta));
+    update();
   });
+  document.addEventListener('vibe-cta-live', update);
   document.querySelectorAll(INLINE_CTAS).forEach(el => io.observe(el));
 
   if (hero) {
@@ -851,7 +894,11 @@ function initContactOverlay() {
   document.getElementById('contactSubmit')?.addEventListener('click', submitContact);
 }
 
-function openContact() {
+function openContact(e) {
+  // Knappen der åbnede vinduet kan bære data-topic (fx "AI & automation")
+  const trigger = e && e.currentTarget && e.currentTarget.getAttribute ? e.currentTarget : null;
+  const topic = trigger ? (trigger.getAttribute('data-topic') || '').trim() : '';
+
   // Reset formular til frisk start
   const formView    = document.getElementById('contactFormView');
   const successView = document.getElementById('contactSuccessView');
@@ -862,11 +909,21 @@ function openContact() {
 
   const bar = document.getElementById('contactProgressBar');
   if (bar) bar.style.width = '0%';
-  document.querySelectorAll('#contactOverlay .pill').forEach(p => p.classList.remove('selected'));
+  document.querySelectorAll('#contactOverlay .pill').forEach(p => {
+    p.classList.remove('selected');
+    if (topic && p.textContent.trim() === topic) p.classList.add('selected');
+  });
+  // Titel: det tilbud emnet hører til, ellers sidens standardtitel
+  const titleEl = document.querySelector('#contactOverlay .modal-title');
+  if (titleEl) {
+    const match = Object.keys(OFFERS).find(k => topic && OFFERS[k].topic === topic);
+    titleEl.innerHTML = match ? OFFERS[match].title : defaultContactTitle;
+  }
   ['f-name','f-email','f-company','f-url','f-msg'].forEach(id => {
     const el = document.getElementById(id);
     if (el) { el.value = ''; el.classList.remove('error','valid'); }
   });
+  if (topic) updateProgress(); // forhåndsvalgt emne tæller med i fremdriften
 
   document.getElementById('contactOverlay')?.classList.add('active');
   document.body.style.overflow = 'hidden';

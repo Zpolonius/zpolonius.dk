@@ -28,6 +28,7 @@
 - [Indsigter](https://zpolonius.dk/insights): Artikler og perspektiver på e-commerce, checkout og AI
 - [CV](https://zpolonius.dk/cv): Erhvervserfaring og uddannelse
 - [Anbefalinger](https://zpolonius.dk/recommendations): Udtalelser fra samarbejdspartnere
+- [Vibe-kode](https://zpolonius.dk/vibe): Hvordan jeg bygger med AI — live commits fra GitHub, skills og projekter
 - [Kontakt](https://zpolonius.dk/contact): Book et uforpligtende checkout-review
 
 ## Profiler

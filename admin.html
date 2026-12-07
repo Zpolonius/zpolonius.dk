@@ -547,6 +547,10 @@
       <button class="sidebar-item" onclick="showSection('om')">
         <span class="icon">👤</span> Om mig
       </button>
+      <button class="sidebar-item" onclick="showSection('vibe')">
+        <span class="icon">⚡</span> Vibe-kode
+        <span class="badge" id="badge-vibe">0</span>
+      </button>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-section-label">Indstillinger</div>
@@ -925,6 +929,8 @@ function saveAll() {
     data.om.persontype = document.getElementById('om-type').value;
     data.om.sprog      = document.getElementById('om-sprog').value.split(',').map(s=>s.trim()).filter(Boolean);
     data.om.interesser = document.getElementById('om-int').value.split(',').map(s=>s.trim()).filter(Boolean);
+  } else if (currentSection === 'vibe' && document.getElementById('vt-hero_title')) {
+    syncVibeTexts();
   } else if (currentSection === 'kontakt') {
     if (!data.site) data.site = {};
     data.site.email = document.getElementById('kt-email').value;
@@ -996,6 +1002,8 @@ function updateBadges() {
   if (bE) bE.textContent = e.length;
   const bR = document.getElementById('badge-anbefalinger');
   if (bR) bR.textContent = r.length;
+  const bV = document.getElementById('badge-vibe');
+  if (bV) bV.textContent = data.vibe ? (data.vibe.skills || []).length + (data.vibe.projects || []).length : 0;
 }
 
 /* ---- NAVIGATION ---- */
@@ -1015,6 +1023,7 @@ const sectionMeta = {
   ansaettelser:  { title:'Kommerciel Erfaring', sub:'Rediger din kommercielle baggrund',          add:true,  save:true  },
   uddannelse:    { title:'Uddannelse (Skjult)', sub:'Rediger uddannelse (Vises kun på fuldt CV)', add:true,  save:true  },
   anbefalinger:  { title:'Anbefalinger',    sub:'Tilføj og rediger anbefalinger fra samarbejdspartnere', add:true, save:true },
+  vibe:          { title:'Vibe-kode',      sub:'Sidetekster, skills og projekter på /vibe',     add:false, save:true  },
   om:            { title:'Om mig',          sub:'Rediger din biografi og personlige info',        add:false, save:true  },
   kontakt:       { title:'Kontakt & Sociale medier', sub:'Email, telefon og sociale profiler',   add:false, save:true  },
   site:          { title:'Site-indstillinger', sub:'Sitenavn, farver og generelle indstillinger', add:false, save:true  },
@@ -1039,6 +1048,7 @@ function renderSection(key) {
     uddannelse:   renderUddannelse,
     anbefalinger: renderAnbefalinger,
     om:           renderOm,
+    vibe:         renderVibe,
     kontakt:      renderKontakt,
     site:         renderSite,
     analytics:    renderAnalytics,
@@ -2159,6 +2169,194 @@ function saveSite() {
 
 /* ---- DELETE ---- */
 let deleteCallback = null;
+/* ---- VIBE-KODE (/vibe) ---- */
+// Standardindholdet når content.json ikke har en "vibe"-nøgle.
+// VIGTIGT: Listerne skal holdes i sync med $defaultSkills/$defaultProjects i vibe.php.
+const VIBE_DEFAULTS = {
+  skills: [
+    { name: 'linkedin-opslag',      desc: 'Skriver opslag i min stemme, arkiverer dem og ser, hvordan de gik.', visible: true },
+    { name: 'dev-review-loop',      desc: 'Udvikler-agent skriver test og fix; tester-agent reviewer til godkendt.', visible: true },
+    { name: 'darkio-issue',         desc: 'Løser ét issue i DarkIO med emulator-bevis og sluttjek.', visible: true },
+    { name: 'tirsdag-issue',        desc: 'Samme loop for Tirsdag 2.0 med projektets egne regler.', visible: true },
+    { name: 'projekt-issue',        desc: 'Skriver et GitHub-issue, der er klar til loopet.', visible: true },
+    { name: 'traenings-gennemgang', desc: 'Månedlig gennemgang af min hjemmetræning med tre råd.', visible: true }
+  ],
+  projects: [
+    { name: 'zpolonius.dk',        desc: 'Denne side: CMS, admin, kort-hånd og tranen.', meta: 'PHP · vanilla JS · offentlig', accent: 'blue', url: 'https://github.com/Zpolonius/zpolonius.dk', visible: true },
+    { name: 'DarkIO',              desc: 'En Android-launcher, bygget issue for issue med et udvikler-tester-loop.', meta: 'Android · offentlig · nov. 2026', accent: 'green', visible: true },
+    { name: 'Tirsdag 2.0',         desc: 'En webapp med sit eget review-loop.', meta: 'privat repo', accent: 'purple', visible: true },
+    { name: 'agent_control_tower', desc: 'Offentligt repo, senest opdateret i november 2026.', meta: 'offentlig · nov. 2026', accent: 'blue', visible: true },
+    { name: 'Skafferiet',          desc: 'Offentligt repo, senest opdateret i november 2026.', meta: 'offentlig · nov. 2026', accent: 'green', visible: true },
+    { name: 'CheckoutChecker',     desc: 'Internt værktøj, der finder fejl i webshops’ checkout.', meta: 'privat repo', accent: 'purple', visible: true }
+  ]
+};
+// Sidetekster på /vibe (tomt felt = standardteksten i vibe.php)
+const VIBE_TEXT_FIELDS = [
+  { key: 'hero_title',     label: 'Overskrift øverst (linjeskift tilladt)', area: true,  ph: 'Jeg bygger med AI.\nHver dag.' },
+  { key: 'hero_lead',      label: 'Tekst under overskriften',               area: true,  ph: 'Scroll ned, og se hvordan denne side bliver til – fra prompt til færdig forside.' },
+  { key: 'stats_title',    label: 'Tal: overskrift',                        area: false, ph: 'Tallene bag siden.' },
+  { key: 'git_title',      label: 'Commits: overskrift',                    area: false, ph: 'Hver linje kom i luften.' },
+  { key: 'git_lead',       label: 'Commits: tekst',                         area: true,  ph: 'Grenen tegner sig i takt med din scroll …' },
+  { key: 'skills_title',   label: 'Skills: overskrift',                     area: false, ph: 'Skills deles ud.' },
+  { key: 'skills_lead',    label: 'Skills: tekst',                          area: true,  ph: 'Opskrifter, mine AI-agenter følger hver gang. Scroll, og bunken deles ud.' },
+  { key: 'projects_title', label: 'Projekter: overskrift',                  area: false, ph: 'Bygget med AI.' },
+  { key: 'final_lead',     label: 'Afslutning: tekst over knappen',         area: true,  ph: 'Vil du også i gang med AI? Lad os tage en uforpligtende snak om, hvor det kan spare dig tid.' }
+];
+const VIBE_ACCENTS = [['blue', 'Blå'], ['green', 'Grøn'], ['purple', 'Lilla']];
+
+// Mangler "vibe", starter vi fra standardindholdet (gemmes ved næste gem)
+function ensureVibe() {
+  if (!data.vibe || typeof data.vibe !== 'object' || Array.isArray(data.vibe)) {
+    data.vibe = JSON.parse(JSON.stringify(VIBE_DEFAULTS));
+  }
+  if (!Array.isArray(data.vibe.skills))   data.vibe.skills = [];
+  if (!Array.isArray(data.vibe.projects)) data.vibe.projects = [];
+  if (!data.vibe.texts || typeof data.vibe.texts !== 'object') data.vibe.texts = {};
+  return data.vibe;
+}
+
+// Læser sidetekst-felterne ind i data (tomt felt = sidens standardtekst)
+function syncVibeTexts() {
+  if (!document.getElementById('vt-hero_title')) return;
+  ensureVibe();
+  const texts = {};
+  VIBE_TEXT_FIELDS.forEach(f => {
+    const v = document.getElementById('vt-' + f.key).value.trim();
+    if (v) texts[f.key] = v;
+  });
+  data.vibe.texts = texts;
+}
+
+function renderVibe(area) {
+  syncVibeTexts(); // bevar ikke-gemte tekster når listerne tegnes igen
+  const v = ensureVibe();
+  updateBadges();
+  const rowBtns = (kind, i, last) => `
+    <button class="btn-move" onclick="moveVibe('${kind}',${i},-1)" ${i===0?'disabled':''} title="Flyt op">↑</button>
+    <button class="btn-move" onclick="moveVibe('${kind}',${i},1)" ${i===last?'disabled':''} title="Flyt ned">↓</button>
+    <button class="btn-edit" onclick="editVibe('${kind}',${i})">Rediger</button>
+    <button class="btn-del"  onclick="deleteEntry('vibe-${kind}',${i})">Slet</button>`;
+  const draft = it => it.visible === false ? '<span class="entry-card-tag" style="border-color:var(--amber);color:var(--amber);">Skjult</span>' : '';
+  const sk = v.skills, pj = v.projects;
+  area.innerHTML = `
+    <div class="field" style="margin-bottom:28px;">
+      <label class="field-label" style="font-size:12px;">Sidetekster</label>
+      <p style="font-size:11px;color:var(--faint);margin:0 0 12px;">Tomt felt = standardteksten. Kun almindelig tekst. Gem med knappen øverst.</p>
+      ${VIBE_TEXT_FIELDS.map(f => `
+        <div class="field"><label class="field-label">${escAttr(f.label)}</label>
+        ${f.area
+          ? `<textarea class="f-textarea" style="height:60px;" id="vt-${escAttr(f.key)}" placeholder="${escAttr(f.ph)}" oninput="markUnsaved()">${escAttr(v.texts[f.key] || '')}</textarea>`
+          : `<input class="f-input" id="vt-${escAttr(f.key)}" value="${escAttr(v.texts[f.key] || '')}" placeholder="${escAttr(f.ph)}" oninput="markUnsaved()">`}
+        </div>`).join('')}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;">
+      <label class="field-label" style="font-size:12px;margin:0;">Skills (${sk.length})</label>
+      <button class="btn-add" onclick="openVibeSkillForm(false)">+ Tilføj skill</button>
+    </div>
+    ${sk.length ? `<div class="entry-grid">${sk.map((s,i) => `
+      <div class="entry-card">
+        <div class="entry-card-header">
+          <div style="display:flex;gap:4px;align-items:center;">${draft(s)}${s.url ? '<span class="entry-card-tag">GitHub-link</span>' : ''}</div>
+          <div class="entry-card-actions">${rowBtns('skill', i, sk.length - 1)}</div>
+        </div>
+        <div class="entry-card-title">/${escAttr(s.name)}</div>
+        <div class="entry-card-desc">${escAttr(s.desc || '')}</div>
+      </div>`).join('')}</div>` : emptyState('⚡','Ingen skills','Tilføj en skill, eller lad listen være tom for at skjule scenen.')}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:32px 0 12px;">
+      <label class="field-label" style="font-size:12px;margin:0;">Projekter (${pj.length})</label>
+      <button class="btn-add" onclick="openVibeProjectForm(false)">+ Tilføj projekt</button>
+    </div>
+    ${pj.length ? `<div class="entry-grid">${pj.map((p,i) => `
+      <div class="entry-card">
+        <div class="entry-card-header">
+          <div style="display:flex;gap:4px;align-items:center;">${draft(p)}<span class="entry-card-tag">${escAttr(p.accent || 'blue')}</span>${p.image ? '<span class="entry-card-tag">Billede</span>' : ''}</div>
+          <div class="entry-card-actions">${rowBtns('project', i, pj.length - 1)}</div>
+        </div>
+        <div class="entry-card-title">${escAttr(p.name)}</div>
+        <div class="entry-card-sub">${escAttr(p.meta || '')}</div>
+        <div class="entry-card-desc">${escAttr(p.desc || '')}</div>
+      </div>`).join('')}</div>` : emptyState('📁','Ingen projekter','Tilføj et projekt, eller lad listen være tom for at skjule scenen.')}`;
+}
+
+function moveVibe(kind, i, dir) {
+  const list = kind === 'skill' ? data.vibe.skills : data.vibe.projects;
+  const j = i + dir;
+  if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  renderSection('vibe'); markUnsaved();
+}
+function editVibe(kind, i) {
+  if (kind === 'skill') openVibeSkillForm(true, i); else openVibeProjectForm(true, i);
+}
+
+function vibeVisSelect(id, isVis) {
+  return `<div class="field"><label class="field-label">Status</label>
+    <select class="f-select" id="${id}">
+      <option value="1" ${isVis?'selected':''}>Synlig (Live)</option>
+      <option value="0" ${!isVis?'selected':''}>Skjult</option>
+    </select></div>`;
+}
+
+function openVibeSkillForm(isEdit, idx) {
+  const item = isEdit ? (data.vibe.skills[idx] || {}) : {};
+  document.getElementById('formBody').innerHTML = `
+    <div class="form-layout">
+      <div class="form-main">
+        <div class="field"><label class="field-label">Navn (vises som kommando, fx dev-review-loop)</label><input class="f-input" id="vs-name" value="${escAttr(item.name||'')}"></div>
+        <div class="field"><label class="field-label">Beskrivelse</label><textarea class="f-textarea" style="height:80px;" id="vs-desc">${escAttr(item.desc||'')}</textarea></div>
+        <div class="field"><label class="field-label">Link til GitHub (valgfrit)</label><input class="f-input" id="vs-url" value="${escAttr(item.url||'')}" placeholder="https://github.com/…">
+          <div style="font-size:11px;color:var(--faint);margin-top:4px;">Kun adresser der starter med https://github.com/ vises som link på siden.</div></div>
+      </div>
+      <div class="form-sidebar">${vibeVisSelect('vs-vis', item.visible !== false)}</div>
+    </div>`;
+  openFormPanel(isEdit ? 'Rediger skill' : 'Tilføj skill', () => {
+    const name = document.getElementById('vs-name').value.trim();
+    const url  = document.getElementById('vs-url').value.trim();
+    if (!name) { showToast('Skriv et navn', true); return; }
+    if (url && !url.startsWith('https://github.com/')) { showToast('Linket skal starte med https://github.com/', true); return; }
+    const obj = { name, desc: document.getElementById('vs-desc').value.trim(), visible: document.getElementById('vs-vis').value === '1' };
+    if (url) obj.url = url;
+    if (isEdit) data.vibe.skills[idx] = obj; else data.vibe.skills.push(obj);
+    closeForm(); renderSection('vibe'); showToast(isEdit ? 'Skill opdateret' : 'Skill tilføjet');
+  });
+}
+
+function openVibeProjectForm(isEdit, idx) {
+  const item = isEdit ? (data.vibe.projects[idx] || {}) : {};
+  document.getElementById('formBody').innerHTML = `
+    <div class="form-layout">
+      <div class="form-main">
+        <div class="field"><label class="field-label">Navn</label><input class="f-input" id="vp-name" value="${escAttr(item.name||'')}"></div>
+        <div class="field"><label class="field-label">Beskrivelse</label><textarea class="f-textarea" style="height:80px;" id="vp-desc">${escAttr(item.desc||'')}</textarea></div>
+        <div class="field"><label class="field-label">Meta-linje (fx PHP · vanilla JS · offentlig)</label><input class="f-input" id="vp-meta" value="${escAttr(item.meta||'')}"></div>
+        <div class="field"><label class="field-label">Link (valgfrit, skal starte med https://)</label><input class="f-input" id="vp-url" value="${escAttr(item.url||'')}" placeholder="https://…"></div>
+      </div>
+      <div class="form-sidebar">
+        ${vibeVisSelect('vp-vis', item.visible !== false)}
+        <div class="field"><label class="field-label">Farve</label>
+          <select class="f-select" id="vp-accent">${VIBE_ACCENTS.map(([k, l]) => `<option value="${k}" ${(item.accent||'blue')===k?'selected':''}>${l}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label class="field-label">Skærmbillede (valgfrit)</label>${createUploadZone('vp-image','cover', item.image||'')}</div>
+        <div class="field"><label class="field-label">Billede Alt-tekst</label><input class="f-input" id="vp-image-alt" value="${escAttr(item.image_alt||'')}" placeholder="Til SEO og skærmlæsere (tom = projektets navn)"></div>
+      </div>
+    </div>`;
+  openFormPanel(isEdit ? 'Rediger projekt' : 'Tilføj projekt', () => {
+    const name = document.getElementById('vp-name').value.trim();
+    const url  = document.getElementById('vp-url').value.trim();
+    if (!name) { showToast('Skriv et navn', true); return; }
+    if (url && !url.startsWith('https://')) { showToast('Linket skal starte med https://', true); return; }
+    const obj = {
+      name, desc: document.getElementById('vp-desc').value.trim(), meta: document.getElementById('vp-meta').value.trim(),
+      accent: document.getElementById('vp-accent').value, visible: document.getElementById('vp-vis').value === '1'
+    };
+    if (url) obj.url = url;
+    const image = getUploadPath('vp-image', item.image);
+    if (image) { obj.image = image; obj.image_alt = document.getElementById('vp-image-alt').value.trim(); }
+    if (isEdit) data.vibe.projects[idx] = obj; else data.vibe.projects.push(obj);
+    closeForm(); renderSection('vibe'); showToast(isEdit ? 'Projekt opdateret' : 'Projekt tilføjet');
+  });
+}
+
 function deleteEntry(section, idx) {
   deleteCallback = () => {
     if (section === 'specialer')    data.specialer.splice(idx,1);
@@ -2167,6 +2365,8 @@ function deleteEntry(section, idx) {
     else if (section === 'uddannelse')   data.cv.education.splice(idx,1);
     else if (section === 'anbefalinger') data.cv.recommendations.splice(idx,1);
     else if (section === 'kompetencer')  data.om.kompetencer.splice(idx,1);
+    else if (section === 'vibe-skill')   data.vibe.skills.splice(idx,1);
+    else if (section === 'vibe-project') data.vibe.projects.splice(idx,1);
     updateBadges(); renderSection(currentSection); showToast('Indgang slettet');
   };
   document.getElementById('confirmDialog').classList.add('show');

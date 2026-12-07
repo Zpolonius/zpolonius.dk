@@ -84,14 +84,14 @@
 
   <!-- Resource Prioritization -->
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" as="style">
-  <link rel="preload" href="css/style.css?v=1.5.4" as="style">
+  <link rel="preload" href="css/style.css?v=1.5.5" as="style">
 
   <!-- Preconnect for faster font loading -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=1.5.4">
+  <link rel="stylesheet" href="css/style.css?v=1.5.5">
 
   <link rel="stylesheet" href="css/card-hand.css?v=1.0.0">
   <style>
@@ -768,6 +768,18 @@
   <div class="card-hand" id="bentoGrid" aria-busy="true"></div>
   </section>
 
+  <!-- VIBE-KODE — statisk teaser (ingen GitHub-kald); den primære CTA på forsiden forbliver checkout -->
+  <section class="vibe-teaser" aria-labelledby="vibeTeaserTitle">
+    <div class="section-header">
+      <h2 class="section-title" id="vibeTeaserTitle">Vibe-kode</h2>
+      <a href="vibe" class="section-link">Se det hele →</a>
+    </div>
+    <div class="section-footer" style="justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+      <p style="margin:0; font-size:15px; color:var(--text-muted);">Jeg bygger med AI. Se commits, skills og projekter – live.</p>
+      <a href="vibe" class="btn-outline">Åbn vibe-kode →</a>
+    </div>
+  </section>
+
   <!-- ANBEFALINGER -->
   <div id="recSection" style="min-height: 300px;" data-reveal>
     <div class="section-header">
@@ -883,7 +895,7 @@
 
   <script src="js/card-hand.js?v=1.0.1"></script>
 
-  <script src="js/main.js?v=1.5.5"></script>
+  <script src="js/main.js?v=1.5.6"></script>
   <script src="js/origami.js?v=1.0.6"></script>
   <script>
     // Sikkerheds-funktioner
