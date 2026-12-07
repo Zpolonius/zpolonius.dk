@@ -369,27 +369,27 @@ function initSharedLayout() {
   `;
 
   const contactHtml = `
-    <div class="overlay" id="contactOverlay">
+    <div class="overlay" id="contactOverlay" aria-hidden="true">
       <div class="overlay-bg"></div>
-      <div class="modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
         <div id="contactFormView">
           <div class="modal-header">
             <div>
               <div class="modal-label">Kontakt</div>
-              <div class="modal-title">${offer.title}</div>
+              <div class="modal-title" id="contactModalTitle">${offer.title}</div>
               <div class="modal-sub">Jeg svarer når kaffen er klar.</div>
             </div>
-            <button class="modal-close" onclick="closeContact()">✕</button>
+            <button class="modal-close" type="button" onclick="closeContact()" aria-label="Luk">✕</button>
           </div>
           <div class="modal-progress"><div class="modal-progress-bar" id="contactProgressBar"></div></div>
           <div class="modal-divider"></div>
           <div class="modal-body">
             <div class="field-row">
-              <div class="field"><label class="field-label">Navn</label><input class="input" type="text" id="f-name" placeholder="Dit fulde navn"></div>
-              <div class="field"><label class="field-label">Firma</label><input class="input" type="text" id="f-company" placeholder="Virksomhedsnavn"></div>
+              <div class="field"><label class="field-label" for="f-name">Navn</label><input class="input" type="text" id="f-name" placeholder="Dit fulde navn"><div class="field-error" id="err-name" aria-live="polite"></div></div>
+              <div class="field"><label class="field-label" for="f-company">Firma</label><input class="input" type="text" id="f-company" placeholder="Virksomhedsnavn"></div>
             </div>
-            <div class="field"><label class="field-label">Webshop URL (valgfrit)</label><input class="input" type="text" id="f-url" placeholder="https://dinshop.dk"></div>
-            <div class="field"><label class="field-label">Email</label><input class="input" type="email" id="f-email" placeholder="din@email.dk"></div>
+            <div class="field"><label class="field-label" for="f-url">Webshop URL (valgfrit)</label><input class="input" type="text" id="f-url" placeholder="https://dinshop.dk"></div>
+            <div class="field"><label class="field-label" for="f-email">Email</label><input class="input" type="email" id="f-email" placeholder="din@email.dk"><div class="field-error" id="err-email" aria-live="polite"></div></div>
             <div class="field">
               <label class="field-label">Emne</label>
               <div class="pills" style="margin-top:4px;">
@@ -401,8 +401,9 @@ function initSharedLayout() {
               </div>
             </div>
             <div class="field" style="margin-top:18px;">
-              <label class="field-label">Besked</label>
+              <label class="field-label" for="f-msg">Besked</label>
               <textarea class="input" id="f-msg" placeholder="Fortæl mig lidt om hvad du har i tankerne..."></textarea>
+              <div class="field-error" id="err-msg" aria-live="polite"></div>
             </div>
             <div class="modal-footer">
               <div class="modal-contact-info">
@@ -858,6 +859,131 @@ function initBottomNav() {
 }
 
 /* ---- CONTACT OVERLAY ---- */
+const CONTACT_ERROR_FIELDS = {
+  'f-name': 'err-name',
+  'f-email': 'err-email',
+  'f-msg': 'err-msg',
+};
+const CONTACT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MODAL_FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+let lastContactFocus = null;
+let contactFocusTimer = null;
+
+function isElementInDom(el) {
+  if (!el) return false;
+  if (typeof el.isConnected === 'boolean') return el.isConnected;
+  if (typeof document.contains === 'function') return document.contains(el);
+  return true;
+}
+
+function isModalElementVisible(el, modal) {
+  let cur = el;
+  while (cur && cur !== modal) {
+    if (cur.hidden || cur.hasAttribute?.('hidden')) return false;
+    if (cur.inert || cur.hasAttribute?.('inert')) return false;
+    if (cur.getAttribute?.('aria-hidden') === 'true') return false;
+    if (cur.style?.display === 'none' || cur.style?.visibility === 'hidden') return false;
+    if (cur.classList?.contains('success-view') && !cur.classList.contains('show')) return false;
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      const cs = window.getComputedStyle(cur);
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+    }
+    cur = cur.parentElement;
+  }
+  return true;
+}
+
+function getFocusableModalElements(modal) {
+  return Array.from(modal.querySelectorAll(MODAL_FOCUSABLE_SELECTOR))
+    .filter(el =>
+      !el.disabled &&
+      !el.hasAttribute?.('disabled') &&
+      el.getAttribute?.('tabindex') !== '-1' &&
+      isModalElementVisible(el, modal)
+    );
+}
+
+function handleContactKeydown(e) {
+  const overlay = document.getElementById('contactOverlay');
+  if (!overlay || !overlay.classList.contains('active')) return;
+
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    closeContact();
+    return;
+  }
+
+  if (e.key !== 'Tab') return;
+  const modal = overlay.querySelector('.modal');
+  if (!modal) return;
+  const focusables = getFocusableModalElements(modal);
+  if (!focusables.length) {
+    e.preventDefault();
+    return;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement;
+  const inModal = typeof modal.contains === 'function' ? modal.contains(active) : focusables.includes(active);
+
+  if (e.shiftKey) {
+    if (active === first || !inModal) {
+      e.preventDefault();
+      last.focus();
+    }
+  } else if (active === last || !inModal) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+function validateContactField(fieldId) {
+  const el = document.getElementById(fieldId);
+  if (!el) return '';
+  const val = el.value.trim();
+  if (fieldId === 'f-name') return val ? '' : 'Skriv dit navn.';
+  if (fieldId === 'f-email') {
+    if (!val) return 'Skriv din e-mailadresse.';
+    return CONTACT_EMAIL_RE.test(val) ? '' : 'Skriv en gyldig e-mailadresse (fx navn@domæne.dk).';
+  }
+  if (fieldId === 'f-msg') return val ? '' : 'Skriv en besked.';
+  return '';
+}
+
+function setFieldError(fieldId, message) {
+  const el = document.getElementById(fieldId);
+  const errId = CONTACT_ERROR_FIELDS[fieldId];
+  const errEl = errId ? document.getElementById(errId) : null;
+  if (el) {
+    el.classList.add('error');
+    el.classList.remove('valid');
+    el.setAttribute('aria-invalid', 'true');
+    if (errId) {
+      const tokens = (el.getAttribute('aria-describedby') || '').trim().split(/\s+/).filter(Boolean);
+      if (!tokens.includes(errId)) tokens.push(errId);
+      el.setAttribute('aria-describedby', tokens.join(' '));
+    }
+  }
+  if (errEl && errEl.textContent !== message) errEl.textContent = message;
+}
+
+function clearFieldError(fieldId) {
+  const el = document.getElementById(fieldId);
+  const errId = CONTACT_ERROR_FIELDS[fieldId];
+  const errEl = errId ? document.getElementById(errId) : null;
+  if (el) {
+    el.classList.remove('error');
+    el.removeAttribute('aria-invalid');
+    if (errId) {
+      const tokens = (el.getAttribute('aria-describedby') || '').trim().split(/\s+/).filter(t => t && t !== errId);
+      if (tokens.length) el.setAttribute('aria-describedby', tokens.join(' '));
+      else el.removeAttribute('aria-describedby');
+    }
+  }
+  if (errEl && errEl.textContent !== '') errEl.textContent = '';
+}
+
 function initContactOverlay() {
   const overlay = document.getElementById('contactOverlay');
   if (!overlay) return;
@@ -867,17 +993,23 @@ function initContactOverlay() {
   // undersider i stedet for kun at åbne overlayet. preventDefault gør også,
   // at initPageTransitions (som tjekker e.defaultPrevented) lader klikket være.
   document.querySelectorAll('[data-contact]').forEach(btn => {
+    if (btn._contactBound) return;
+    btn._contactBound = true;
     btn.addEventListener('click', e => {
       e.preventDefault();
-      openContact();
+      openContact(e);
     });
   });
 
+  if (overlay._contactInit) return;
+  overlay._contactInit = true;
+
   overlay.querySelector('.overlay-bg')?.addEventListener('click', closeContact);
 
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeContact();
-  });
+  if (!document._contactKeydownBound) {
+    document._contactKeydownBound = true;
+    document.addEventListener('keydown', e => handleContactKeydown(e));
+  }
 
   overlay.querySelectorAll('.pill').forEach(pill => {
     pill.addEventListener('click', () => {
@@ -888,15 +1020,29 @@ function initContactOverlay() {
   });
 
   ['f-name','f-email','f-msg'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', updateProgress);
+    document.getElementById(id)?.addEventListener('input', () => {
+      updateProgress();
+      const el = document.getElementById(id);
+      if (el && (el.classList.contains('error') || el.getAttribute('aria-invalid') === 'true')) {
+        const errMsg = validateContactField(id);
+        if (!errMsg) clearFieldError(id);
+        else setFieldError(id, errMsg);
+      }
+    });
   });
 
   document.getElementById('contactSubmit')?.addEventListener('click', submitContact);
 }
 
 function openContact(e) {
+  const overlay = document.getElementById('contactOverlay');
   // Knappen der åbnede vinduet kan bære data-topic (fx "AI & automation")
   const trigger = e && e.currentTarget && e.currentTarget.getAttribute ? e.currentTarget : null;
+  if (!overlay?.classList.contains('active')) {
+    const activeEl = document.activeElement;
+    const candidate = trigger || activeEl;
+    lastContactFocus = (candidate && candidate !== document.body && candidate !== document.documentElement) ? candidate : null;
+  }
   const topic = trigger ? (trigger.getAttribute('data-topic') || '').trim() : '';
 
   // Reset formular til frisk start
@@ -922,23 +1068,45 @@ function openContact(e) {
   ['f-name','f-email','f-company','f-url','f-msg'].forEach(id => {
     const el = document.getElementById(id);
     if (el) { el.value = ''; el.classList.remove('error','valid'); }
+    if (CONTACT_ERROR_FIELDS[id]) clearFieldError(id);
   });
   if (topic) updateProgress(); // forhåndsvalgt emne tæller med i fremdriften
 
-  document.getElementById('contactOverlay')?.classList.add('active');
+  overlay?.classList.add('active');
+  overlay?.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  
+
   // Hent CSRF token
   fetch('api/csrf.php')
     .then(r => r.json())
     .then(data => { if (data.ok) currentCSRFToken = data.token; });
 
-  setTimeout(() => document.getElementById('f-name')?.focus(), 400);
+  clearTimeout(contactFocusTimer);
+  contactFocusTimer = setTimeout(() => {
+    const currentOverlay = document.getElementById('contactOverlay');
+    const modal = currentOverlay?.querySelector('.modal');
+    if (!currentOverlay?.classList.contains('active') || !modal) return;
+    const active = document.activeElement;
+    const alreadyInModal = typeof modal.contains === 'function'
+      ? modal.contains(active)
+      : getFocusableModalElements(modal).includes(active);
+    if (!alreadyInModal) document.getElementById('f-name')?.focus();
+  }, 400);
 }
 
 function closeContact() {
-  document.getElementById('contactOverlay')?.classList.remove('active');
+  clearTimeout(contactFocusTimer);
+  contactFocusTimer = null;
+  const overlay = document.getElementById('contactOverlay');
+  const wasActive = overlay?.classList.contains('active');
+  overlay?.classList.remove('active');
+  overlay?.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
+  const target = lastContactFocus;
+  lastContactFocus = null;
+  if (wasActive && target && typeof target.focus === 'function' && isElementInDom(target)) {
+    target.focus();
+  }
 }
 
 function updateProgress() {
@@ -953,24 +1121,30 @@ function updateProgress() {
   if (bar) bar.style.width = pct + '%';
 
   const emailEl = document.getElementById('f-email');
-  if (emailEl) emailEl.classList.toggle('valid', emailEl.value.includes('@'));
+  if (emailEl) emailEl.classList.toggle('valid', CONTACT_EMAIL_RE.test(emailEl.value.trim()));
 }
 
 function submitContact() {
+  let firstInvalid = null;
+
+  ['f-name', 'f-email', 'f-msg'].forEach(id => {
+    const errMsg = validateContactField(id);
+    if (errMsg) {
+      setFieldError(id, errMsg);
+      if (!firstInvalid) firstInvalid = document.getElementById(id);
+    } else {
+      clearFieldError(id);
+    }
+  });
+
+  if (firstInvalid) {
+    firstInvalid.focus?.();
+    return;
+  }
+
   const name  = document.getElementById('f-name')?.value.trim();
   const email = document.getElementById('f-email')?.value.trim();
   const msg   = document.getElementById('f-msg')?.value.trim();
-  let valid = true;
-
-  [['f-name', name], ['f-email', email], ['f-msg', msg]].forEach(([id, val]) => {
-    const el = document.getElementById(id);
-    if (!val) {
-      el?.classList.add('error');
-      setTimeout(() => el?.classList.remove('error'), 1500);
-      valid = false;
-    }
-  });
-  if (!valid) return;
 
   const btn = document.getElementById('contactSubmit');
   if (btn) { btn.classList.add('sending'); btn.textContent = 'Sender...'; }
@@ -1006,7 +1180,9 @@ function submitContact() {
 
 function showContactSuccess() {
   document.getElementById('contactFormView').style.display = 'none';
-  document.getElementById('contactSuccessView').classList.add('show');
+  const successView = document.getElementById('contactSuccessView');
+  successView.classList.add('show');
+  successView.querySelector('button')?.focus();
 }
 
 
