@@ -223,6 +223,8 @@ html { scroll-snap-type: none; }
     min-height: calc(100vh - var(--nav-h, 71px) - var(--bottom-nav-h, 68px) - 64px);
     min-height: calc(100svh - var(--nav-h, 71px) - var(--bottom-nav-h, 68px) - 64px);
   }
+  .vibe-motion .v-final { display: grid; place-items: center; height: auto; }
+  .vibe-motion .v-end { position: relative; inset: auto; z-index: 1; }
   .vibe-motion .v-table { min-height: 380px; }
   .v-build { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .v-term { margin-top: 16px; }
@@ -235,10 +237,11 @@ html { scroll-snap-type: none; }
   .v-head { display: none !important; }
 }
 @media (max-width: 719px) {
+  .vibe-motion .v-table { min-height: 540px; }
   .vibe-motion .v-sk {
     --cw: calc(50vw - 24px);
-    width: var(--cw); aspect-ratio: 4 / 3;
-    margin: calc(var(--cw) * -0.375) 0 0 calc(var(--cw) * -0.5);
+    width: var(--cw); aspect-ratio: auto; height: 162px; min-height: 162px;
+    margin: -81px 0 0 calc(var(--cw) * -0.5);
   }
   .v-front { padding: 12px; gap: 6px; }
   .v-front p { font-size: 12px; }

@@ -109,6 +109,7 @@ function createEnv(opts = {}) {
       offsetTop: extra.offsetTop ?? 0,
       _rect: extra.rect || { top: 0, bottom: 700, left: 0, right: 1000, width: 1000, height: 700 },
       getBoundingClientRect() { return { ...this._rect }; },
+      ...(tag.toLowerCase() === 'path' ? { getTotalLength: () => extra.totalLength ?? 200 } : {}),
       setAttribute(k, v) {
         attrs.set(k, String(v));
         if (k === 'hidden') this.hidden = true;
@@ -142,6 +143,7 @@ function createEnv(opts = {}) {
       get innerHTML() { return _html; },
       set innerHTML(v) {
         _html = String(v);
+        if (_html === '') this.children = [];
         _text = _html.replace(/<[^>]+>/g, '');
       },
       querySelector(sel) { return queryOne(this, sel); },
@@ -178,6 +180,22 @@ function createEnv(opts = {}) {
   const sStats = makeEl('section', 's-stats', ['v-tall'], {}, { rect: { top: 1200, bottom: 1950, width: 1200, height: 750 } });
   const statsStick = makeEl('div', '', ['v-stick'], {}, { offsetHeight: 700 });
   const odoEl = makeEl('div', '', ['v-odo-n'], { to: '42' });
+  const odoCols = [];
+  Object.defineProperty(odoEl, 'innerHTML', {
+    get() { return ''; },
+    set(v) {
+      odoEl.children = [];
+      odoCols.length = 0;
+      const matches = String(v).match(/class="v-odo-col"/g) || [];
+      matches.forEach(() => {
+        const colWrap = makeEl('span', '', ['v-odo-col']);
+        const innerSpan = makeEl('span');
+        colWrap.appendChild(innerSpan);
+        odoEl.appendChild(colWrap);
+        odoCols.push(innerSpan);
+      });
+    },
+  });
   const vHeat = makeEl('div', 'vHeat', ['v-heat']);
   for (let i = 0; i < 10; i++) {
     vHeat.appendChild(makeEl('i', '', ['on'], { n: String((i % 3) + 1) }));
@@ -187,6 +205,29 @@ function createEnv(opts = {}) {
   statsStick.appendChild(vHeat);
   statsStick.appendChild(vHeatN);
   sStats.appendChild(statsStick);
+
+  const sGit = makeEl('section', 's-git', [], {}, { rect: { top: 1800, bottom: 3000, width: 1200, height: 1200 } });
+  const vGit = makeEl('div', 'vGit', ['v-git']);
+  const vGitSvg = makeEl('svg');
+  const vHead = makeEl('span', 'vHead', ['v-head']);
+  const vCommits = makeEl('ol', 'vCommits');
+  const gitMsgs = [];
+  const gitCommits = [
+    { lane: '0', msg: 'Første commit til forsiden', top: 0 },
+    { lane: '1', msg: 'Tilføj mørkt tema og tokens', top: 90 },
+    { lane: '0', msg: 'Optimer billeder og cache', top: 180 },
+  ].map(c => {
+    const li = makeEl('li', '', ['v-commit'], { lane: c.lane }, { offsetTop: c.top, offsetHeight: 60 });
+    const msgEl = makeEl('span', '', ['msg'], {}, { textContent: c.msg, offsetHeight: 24 });
+    li.appendChild(msgEl);
+    vCommits.appendChild(li);
+    gitMsgs.push(msgEl);
+    return li;
+  });
+  vGit.appendChild(vGitSvg);
+  vGit.appendChild(vHead);
+  vGit.appendChild(vCommits);
+  sGit.appendChild(vGit);
 
   const sSkills = makeEl('section', 's-skills', ['v-tall'], {}, { rect: { top: 2400, bottom: 3150, width: 1200, height: 750 } });
   const skillsStick = makeEl('div', '', ['v-stick'], {}, { offsetHeight: 700 });
@@ -244,6 +285,7 @@ function createEnv(opts = {}) {
 
   mainEl.appendChild(sBuild);
   mainEl.appendChild(sStats);
+  mainEl.appendChild(sGit);
   mainEl.appendChild(sSkills);
   mainEl.appendChild(sProj);
   mainEl.appendChild(sFinal);
@@ -255,8 +297,8 @@ function createEnv(opts = {}) {
   htmlEl.appendChild(bodyEl);
 
   const allById = {
-    vibe: mainEl, vibeTitle, vTerm, vBrowser, vHeat, vHeatN, vTable, vTrack, vFinal, vEnd,
-    's-build': sBuild, 's-stats': sStats, 's-skills': sSkills, 's-proj': sProj, 's-final': sFinal,
+    vibe: mainEl, vibeTitle, vTerm, vBrowser, vHeat, vHeatN, vGit, vHead, vCommits, vTable, vTrack, vFinal, vEnd,
+    's-build': sBuild, 's-stats': sStats, 's-git': sGit, 's-skills': sSkills, 's-proj': sProj, 's-final': sFinal,
     vibeBoot, vibeBootWin, vibeBootLog, vibeBootSkip, vibeReplayBadge,
   };
 
@@ -278,6 +320,7 @@ function createEnv(opts = {}) {
     if (sel === '.v-front a.n') return el.tagName === 'A' && el.classList.contains('n') && el.parentNode?.classList?.contains('v-front');
     if (sel === '.v-ui, .v-shot') return el.classList.contains('v-ui') || el.classList.contains('v-shot');
     if (sel === 'span') return el.tagName === 'SPAN';
+    if (sel === 'svg') return el.tagName === 'SVG';
     return false;
   }
 
@@ -395,8 +438,8 @@ function createEnv(opts = {}) {
       observe(el) { this.targets.add(el); }
       unobserve(el) { this.targets.delete(el); }
       disconnect() { this.targets.clear(); }
-      trigger(el, isIntersecting = true) {
-        this.cb([{ target: el, isIntersecting, intersectionRatio: isIntersecting ? 0.5 : 0 }]);
+      trigger(el, isIntersecting = true, intersectionRatio = isIntersecting ? 0.5 : 0) {
+        this.cb([{ target: el, isIntersecting, intersectionRatio }]);
       }
     },
     fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve({}) }),
@@ -441,8 +484,9 @@ function createEnv(opts = {}) {
     vibeBootLog,
     vibeBootSkip,
     vibeReplayBadge,
-    sBuild, sStats, sSkills, sProj, sFinal,
-    vTrack, vEnd, skLink, odoEl, vHeat,
+    sBuild, sStats, sGit, sSkills, sProj, sFinal,
+    vGit, vGitSvg, vHead, gitCommits, gitMsgs,
+    vTrack, vEnd, skLink, odoEl, odoCols, vHeat,
     sessionStorage,
     storageStore,
     mqState,
@@ -620,17 +664,104 @@ function createEnv(opts = {}) {
   check(env.vTrack.tabIndex === 0, '#vTrack beholder tabindex="0" til tastaturnavigation');
   check(env.skLink.tabIndex === -1, '#s-skills link har tabIndex=-1 før viewport-entry');
 
-  // Trigger #s-skills entry into viewport
+  // Peek i bunden af viewport (top >= innerHeight * 0.52) må IKKE trigge #s-skills
+  env.sSkills._rect = { top: 650, bottom: 1400, width: 1200, height: 750 };
+  env.observers[0].trigger(env.sSkills, true, 0.18);
+  env.window.dispatchEvent({ type: 'scroll' });
+  env.advanceBy(2600);
+  check(env.skLink.tabIndex === -1, '#s-skills starter IKKE når den kun kigger ind i bunden (top >= 0.52 * innerHeight)');
+
+  // Trigger #s-skills entry into viewport (top < innerHeight * 0.52 && bottom > innerHeight * 0.35)
   env.sSkills._rect = { top: 100, bottom: 850, width: 1200, height: 750 };
-  env.observers[0].trigger(env.sSkills, true);
-  env.advanceBy(2200);
+  env.observers[0].trigger(env.sSkills, true, 0.5);
+  env.advanceBy(2500);
   check(env.skLink.tabIndex === 0, '#s-skills afspiller automatisk ved viewport-entry og aktiverer link');
 
   // Trigger #s-final entry into viewport
   env.sFinal._rect = { top: 100, bottom: 850, width: 1200, height: 750 };
-  env.observers[0].trigger(env.sFinal, true);
+  env.observers[0].trigger(env.sFinal, true, 0.5);
   env.advanceBy(2400);
   check(env.vEnd.style.visibility === 'visible' && env.eventsFired.includes('vibe-cta-live'), '#s-final afspiller automatisk ved viewport-entry og udsender vibe-cta-live');
+
+  // Ingen dead zone: scene med 0 < bottom <= innerHeight * 0.35 må ikke sidde fast i idle
+  const envDeadZone = createEnv({ initialStorage: { 'vibe-agent-booted': '1' } });
+  envDeadZone.run();
+  envDeadZone.sSkills._rect = { top: -550, bottom: 200, width: 1200, height: 750 }; // 0.15*800 < bottom <= 0.35*800
+  envDeadZone.window.dispatchEvent({ type: 'scroll' });
+  envDeadZone.advanceBy(2500);
+  check(envDeadZone.skLink.tabIndex === 0, 'ingen dead zone når 0.15*innerHeight < bottom <= 0.35*innerHeight');
+
+  const envTopEdge = createEnv({ initialStorage: { 'vibe-agent-booted': '1' } });
+  envTopEdge.run();
+  envTopEdge.sSkills._rect = { top: -680, bottom: 70, width: 1200, height: 750 }; // 0 < bottom <= 0.15*800
+  envTopEdge.window.dispatchEvent({ type: 'scroll' });
+  envTopEdge.advanceBy(50);
+  check(envTopEdge.skLink.tabIndex === 0, 'scene næsten forbi øverst (0 < bottom <= 0.15*innerHeight) færdiggøres straks');
+
+  // #vTrack direkte focusin færdiggør #s-proj (fx når projekter ikke har links)
+  const envFocus = createEnv({ initialStorage: { 'vibe-agent-booted': '1' } });
+  envFocus.run();
+  check(envFocus.vTrack.style.opacity === 0, '#vTrack starter skjult før entry/fokus');
+  envFocus.vTrack.dispatchEvent({ type: 'focusin', target: envFocus.vTrack });
+  check(envFocus.vTrack.style.opacity === 1, 'direkte focusin på #vTrack færdiggør #s-proj med det samme');
+
+  // #s-stats odometer må ikke rulle off-screen under opstart ved scrollY = 0, men skal rulle ved entry
+  const envOdo = createEnv();
+  envOdo.run();
+  envOdo.advanceBy(4000);
+  check(envOdo.odoCols.length === 2 && envOdo.odoCols.every(c => !c.style.transform || c.style.transform === 'translateY(0)'), '#s-stats odometer ruller IKKE off-screen under opstart');
+  envOdo.sStats._rect = { top: 100, bottom: 850, width: 1200, height: 750 };
+  envOdo.window.dispatchEvent({ type: 'scroll' });
+  envOdo.advanceBy(2200);
+  check(envOdo.odoCols[0].style.transform === 'translateY(-24em)' && envOdo.odoCols[1].style.transform === 'translateY(-22em)', '#s-stats odometer ruller først når #s-stats kommer i viewport');
+}
+
+// 8. #s-git som tidsbaseret viewport-scene (2400ms) + fast-scroll + reduced-motion
+{
+  const env = createEnv({ initialStorage: { 'vibe-agent-booted': '1' } });
+  env.run();
+  const paths = env.vGitSvg.children.filter(c => c.tagName === 'PATH');
+  const dots = env.vGitSvg.children.filter(c => c.tagName === 'CIRCLE');
+  check(paths.length >= 1 && dots.length === 3, '#vGit opretter SVG-stier og cirkler ved layoutGit');
+  check(paths.every(p => p.style.strokeDashoffset === 200), '#s-git starter med utegnede stier før entry');
+  check(dots.every(d => d.getAttribute('r') === '0') && env.gitCommits.every(c => !c.classList.contains('on')), '#s-git commits og prikker er slukkede før entry');
+
+  // Peek i bunden (top >= 0.65 * 800 = 520) må ikke trigge #s-git
+  env.sGit._rect = { top: 620, bottom: 1820, width: 1200, height: 1200 };
+  env.window.dispatchEvent({ type: 'scroll' });
+  env.advanceBy(1000);
+  check(env.gitCommits.every(c => !c.classList.contains('on')), '#s-git starter IKKE før top < 0.65 * innerHeight');
+
+  // Entry i viewport (top < 0.65 * innerHeight && bottom > 0.2 * innerHeight)
+  env.sGit._rect = { top: 300, bottom: 1500, width: 1200, height: 1200 };
+  env.observers[0].trigger(env.sGit, true, 0.25);
+  env.advanceBy(1200);
+  check(env.gitCommits[0].classList.contains('on') && /translate\(/.test(env.vHead.style.transform || ''), '#s-git tænder commits og flytter #vHead under afspilning');
+
+  env.advanceBy(2000); // færdiggør både 2400ms scene og 700ms scramble
+  check(paths.every(p => p.style.strokeDashoffset === 0), '#s-git tegner alle stier færdig ved slutningen (strokeDashoffset = 0)');
+  check(dots.every(d => d.getAttribute('r') === '7') && env.gitCommits.every(c => c.classList.contains('on')), '#s-git tænder alle prikker (r=7) og .v-commit.on');
+  check(env.gitMsgs[0].textContent === 'Første commit til forsiden' && env.gitMsgs[2].textContent === 'Optimer billeder og cache', '#s-git dekoder alle commit-beskeder til originaltekst');
+
+  // Fast-scroll helt forbi #s-git (bottom <= 0) afslutter med det samme uden scramble-ventetid
+  const envFast = createEnv({ initialStorage: { 'vibe-agent-booted': '1' } });
+  envFast.run();
+  envFast.sGit._rect = { top: -1500, bottom: -100, width: 1200, height: 1200 };
+  envFast.window.dispatchEvent({ type: 'scroll' });
+  envFast.advanceBy(50);
+  const fastPaths = envFast.vGitSvg.children.filter(c => c.tagName === 'PATH');
+  const fastDots = envFast.vGitSvg.children.filter(c => c.tagName === 'CIRCLE');
+  check(fastPaths.every(p => p.style.strokeDashoffset === 0) && fastDots.every(d => d.getAttribute('r') === '7') && envFast.gitCommits.every(c => c.classList.contains('on')), 'fast-scroll forbi #s-git færdiggør stier, prikker og commits øjeblikkeligt');
+  check(envFast.gitMsgs[2].textContent === 'Optimer billeder og cache', 'fast-scroll forbi #s-git efterlader .msg udekodet/læsbar med det samme');
+
+  // Live prefers-reduced-motion fuldfører også #s-git rent
+  const envRm = createEnv({ initialStorage: { 'vibe-agent-booted': '1' } });
+  envRm.run();
+  envRm.mqState['(prefers-reduced-motion: reduce)'] = true;
+  envRm.mqObjects.get('(prefers-reduced-motion: reduce)').dispatchEvent({ type: 'change', matches: true });
+  const rmPaths = envRm.vGitSvg.children.filter(c => c.tagName === 'PATH');
+  const rmDots = envRm.vGitSvg.children.filter(c => c.tagName === 'CIRCLE');
+  check(rmPaths.every(p => p.style.strokeDashoffset === 0) && rmDots.every(d => d.getAttribute('r') === '7') && envRm.gitCommits.every(c => c.classList.contains('on')) && envRm.gitMsgs[1].textContent === 'Tilføj mørkt tema og tokens', 'live prefers-reduced-motion fuldfører #s-git rent');
 }
 
 console.log(fails ? `\n${fails} fejl` : '\nAlle agent-opstart tests bestået');
