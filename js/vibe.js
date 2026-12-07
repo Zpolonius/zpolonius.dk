@@ -434,12 +434,12 @@
     geo = { ys, first: ys[0], last: ys[n - 1], paths, dots };
   }
 
-  function git() {
+  function git(p = 0) {
     if (!geo) return;
-    const tip = innerHeight * 0.62 - gitEl.getBoundingClientRect().top;
     const { ys, first, last } = geo;
+    const tip = p <= 0 ? first - 1 : p >= 1 ? last + 1 : first + (last - first) * ease(p);
     geo.paths.forEach(({ el, len, from, to }) => {
-      el.style.strokeDashoffset = len * (1 - clamp((tip - from) / Math.max(1, to - from)));
+      el.style.strokeDashoffset = p <= 0 ? len : p >= 1 ? 0 : len * (1 - clamp((tip - from) / Math.max(1, to - from)));
     });
     if (head) {
       head.style.transform = `translate(${innerWidth <= 860 ? 0 : -8}px, ${clamp(tip, first, last)}px)`;
@@ -503,16 +503,11 @@
   const track = $('#vTrack');
   const uis = track ? [...track.querySelectorAll('.v-ui, .v-shot')] : []; // tegnet skærm eller skærmbillede (parallax)
   if (track) track.addEventListener('focusin', e => {
-    const card = e.target.closest && e.target.closest('.v-pc');
+    const card = e.target && typeof e.target.closest === 'function' ? e.target.closest('.v-pc') : null;
     const sec = $('#s-proj');
-    if (!card || !sec) return;
-    const projScene = SCENES.find(s => s.el === sec);
-    if (projScene && projScene.state !== 'done') {
-      projScene.state = 'done';
-      projScene.p = 1;
-      projScene.fn(1);
-    }
-    if (typeof card.scrollIntoView === 'function') {
+    if (!sec || (!card && e.target !== track)) return;
+    completeScene(SCENES.find(s => s.el === sec));
+    if (card && typeof card.scrollIntoView === 'function') {
       try { card.scrollIntoView({ behavior: 'auto', inline: 'nearest', block: 'nearest' }); } catch (err) {}
     }
   });
@@ -570,11 +565,12 @@
 
   /* ---------- Viewport-styret tidsmotor (én rAF-løkke) ---------- */
   const SCENES = [
-    ['#s-build', build, 1600],
-    ['#s-stats', stats, 1600],
-    ['#s-skills', skills, 1800],
-    ['#s-proj', proj, 1600],
-    ['#s-final', finale, 2000],
+    ['#s-build', build, 1800],
+    ['#s-stats', stats, 2000],
+    ['#s-git', git, 2400],
+    ['#s-skills', skills, 2400],
+    ['#s-proj', proj, 1800],
+    ['#s-final', finale, 2200],
   ].map(([sel, fn, dur]) => ({ el: $(sel), fn, dur, state: 'idle', start: 0, p: 0 })).filter(s => s.el);
 
   const sceneByEl = new Map(SCENES.map(s => [s.el, s]));
@@ -590,6 +586,7 @@
     s.state = 'done';
     s.p = 1;
     s.fn(1);
+    if (s.el.id === 's-git') completeGit();
   }
 
   onBootReset = () => {
@@ -615,12 +612,16 @@
   onBootStep = step => {
     const buildScene = SCENES.find(s => s.el && s.el.id === 's-build');
     const statsScene = SCENES.find(s => s.el && s.el.id === 's-stats');
+    const statsVisible = Boolean(statsScene && statsScene.el.getBoundingClientRect().top < innerHeight * 0.95);
     if (step === 2) {
-      if (statsScene && !odoDone && odos.length) { odoDone = true; rollOdos(true); }
+      if (statsVisible && !odoDone && odos.length) { odoDone = true; rollOdos(true); }
       if (buildScene) { triggerScene(buildScene, performance.now()); request(); }
     } else if (step === 3) {
-      if (buildScene) completeScene(buildScene);
-      if (statsScene && statsScene.el.getBoundingClientRect().top < innerHeight * 0.95) {
+      if (buildScene) {
+        if (buildScene.state === 'idle') triggerScene(buildScene, performance.now());
+        request();
+      }
+      if (statsVisible) {
         triggerScene(statsScene, performance.now());
         request();
       }
@@ -673,6 +674,13 @@
     completeGit();
   };
 
+  function syncGitAfterLayout() {
+    const gitScene = sceneByEl.get($('#s-git'));
+    if (!gitScene) return;
+    if (gitScene.state === 'done') completeGit();
+    else git(gitScene.p);
+  }
+
   function frame(now = performance.now()) {
     queued = false;
     if (motionDisabled) return;
@@ -680,10 +688,12 @@
     SCENES.forEach(s => {
       if (s.state === 'idle' && !(bootActive && s.el.id === 's-build')) {
         const r = s.el.getBoundingClientRect();
+        const maxTop = innerHeight * (s.el.id === 's-git' ? 0.65 : 0.52);
         if (r.bottom <= 0) {
           completeScene(s);
-        } else if (r.top < innerHeight * 0.9 && r.bottom > 0) {
-          triggerScene(s, now);
+        } else if (r.top < maxTop && r.bottom > 0) {
+          if (r.bottom <= innerHeight * 0.15) completeScene(s);
+          else triggerScene(s, now);
         }
       }
       if (s.state === 'playing') {
@@ -693,7 +703,6 @@
         else active = true;
       }
     });
-    git();
     if (active) request();
   }
 
@@ -701,14 +710,8 @@
 
   if ('IntersectionObserver' in window) {
     io = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const s = sceneByEl.get(entry.target);
-        if (!s || (bootActive && s.el.id === 's-build')) return;
-        triggerScene(s, performance.now());
-        request();
-      });
-    }, { threshold: 0.12 });
+      if (entries.some(e => e.isIntersecting)) request();
+    }, { threshold: [0, 0.15, 0.3, 0.45, 0.6] });
     SCENES.forEach(s => io.observe(s.el));
   }
 
@@ -718,10 +721,11 @@
     new ResizeObserver(() => {
       if (motionDisabled) return;
       layoutGit();
+      syncGitAfterLayout();
       request();
     }).observe(main);
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layoutGit(); request(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layoutGit(); syncGitAfterLayout(); request(); });
 
   layoutGit();
   SCENES.forEach(s => s.fn(0));
