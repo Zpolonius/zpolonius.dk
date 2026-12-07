@@ -78,6 +78,7 @@ check(main.includes('window.initGlobalBento') && main.includes('function openCon
 const index = rd('index.html');
 check(/Vibe-kode<\/h2>/.test(index) && index.includes('href="vibe"') && index.includes('Jeg bygger med AI. Se commits, skills og projekter – live.'), 'forsiden har Vibe-kode-teaser med tekst og link');
 check(index.includes('Åbn vibe-kode →') && !/vibe[^>]*class="[^"]*(hero-btn-primary|btn-primary)/.test(index), 'teaseren er et sekundært link (ikke primær CTA)');
+check(index.includes('git log --oneline') && index.includes('Hele zpolonius.dk er bygget sammen med AI-agenter'), 'forsidens Vibe-kode-teaser har terminal-forhåndsvisning (git log --oneline)');
 check(index.includes('Tjek min checkout'), 'forsidens primære tilbud er stadig "Tjek min checkout"');
 check(rd('sitemap.php').includes('"vibe"'), 'sitemap.php indeholder vibe');
 check(/zpolonius\.dk\/vibe/.test(rd('llms.txt')), 'llms.txt nævner /vibe');
@@ -120,6 +121,16 @@ check(/target="_blank" rel="noopener"/.test(vibe.split("class=\"n v-mono\" href"
 check(!/v-build \.v-lead\s*\{\s*display:\s*none/.test(css), 'hero_lead skjules ikke på telefoner');
 check(!vibe.includes('zp_gh_refresh(') && js.includes("main.dataset.ghEmpty"), 'vibe.php refresher aldrig synkront; JS henter manglende data');
 check(/\.v-shot/.test(css) && js.includes('.v-shot'), 'parallax ligger på skærmbilledet');
+
+// ---- 6c. Agent-opstart (#42) + viewport-drevne scener ----
+check(vibe.includes('HTTP_SAVE_DATA') && vibe.includes('data-save-data'), 'vibe.php eksponerer HTTP_SAVE_DATA som data-save-data');
+check(vibe.includes('id="vibeBoot"') && /id="vibeBootWin"[^>]*aria-hidden="true"/.test(vibe), 'vibe.php har #vibeBoot med aria-hidden="true" på agentvinduet');
+check(vibe.includes('id="vibeBootSkip"') && vibe.includes('Spring over') && vibe.includes('id="vibeReplayBadge"') && vibe.includes('bygget af AI · se igen'), 'vibe.php har Spring over-knap og hjørne-badge til replay');
+check(/id="vibeTitle"[^>]*tabindex="-1"/.test(vibe), 'vibeTitle har tabindex="-1" til fokus ved Spring over');
+check(css.includes('.vibe-booting') && css.includes('.v-boot-skip') && /min-height:\s*44px/.test(css) && /min-width:\s*44px/.test(css), 'vibe.css har .vibe-booting og >=44px Spring over-knap');
+check(css.includes('.v-agent-badge') && !/height:\s*(260|280|300|340)vh/.test(css), 'vibe.css har hjørne-badge og kompakte scene-højder uden 260-340vh tracks');
+check(js.includes('prefers-reduced-data') && js.includes('saveData') && js.includes('IntersectionObserver'), 'vibe.js tjekker prefers-reduced-data, saveData og bruger IntersectionObserver til scener');
+check(js.includes('byg min vibe-side') && js.includes('Skriver overskrift') && js.includes('Henter GitHub-data') && js.includes('Tegner aktivitetskort') && js.includes('✓ Færdig'), 'vibe.js har den komplette agent-opstartstekst og tool calls');
 
 // ---- 7. Versioner ----
 const pages = [];
