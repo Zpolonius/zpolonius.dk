@@ -819,8 +819,15 @@ function initContactOverlay() {
   const overlay = document.getElementById('contactOverlay');
   if (!overlay) return;
 
+  // Kontakt-links i nav/burger er <a href="#">. Med <base href="/"> peger "#"
+  // på forsiden (/#), så uden preventDefault navigerer klikket væk fra
+  // undersider i stedet for kun at åbne overlayet. preventDefault gør også,
+  // at initPageTransitions (som tjekker e.defaultPrevented) lader klikket være.
   document.querySelectorAll('[data-contact]').forEach(btn => {
-    btn.addEventListener('click', openContact);
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      openContact();
+    });
   });
 
   overlay.querySelector('.overlay-bg')?.addEventListener('click', closeContact);
