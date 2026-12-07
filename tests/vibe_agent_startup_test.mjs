@@ -298,7 +298,6 @@ function createEnv(opts = {}) {
     return queryAll(rootNode, sel)[0] || null;
   }
 
-  // Override vTerm.querySelectorAll('span') cleanly
   const mqState = {
     '(prefers-reduced-motion: reduce)': Boolean(opts.reducedMotion),
     '(prefers-reduced-data: reduce)': Boolean(opts.reducedData),

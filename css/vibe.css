@@ -210,12 +210,20 @@ html { scroll-snap-type: none; }
 @media (max-width: 860px) {
   .vibe-motion #s-build .v-stick,
   .vibe-motion #s-stats .v-stick,
-  .vibe-motion #s-proj .v-stick {
+  .vibe-motion #s-skills .v-stick,
+  .vibe-motion #s-proj .v-stick,
+  .vibe-motion #s-final .v-stick {
     position: relative; top: auto; height: auto;
     min-height: calc(100vh - var(--nav-h, 71px));
     min-height: calc(100svh - var(--nav-h, 71px));
     padding-block: 32px calc(var(--bottom-nav-h, 68px) + 32px);
   }
+  .vibe-motion .v-skills,
+  .vibe-motion .v-final {
+    min-height: calc(100vh - var(--nav-h, 71px) - var(--bottom-nav-h, 68px) - 64px);
+    min-height: calc(100svh - var(--nav-h, 71px) - var(--bottom-nav-h, 68px) - 64px);
+  }
+  .vibe-motion .v-table { min-height: 380px; }
   .v-build { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .v-term { margin-top: 16px; }
   .v-term-body { font-size: 11.5px; min-height: 150px; padding: 10px 14px; line-height: 1.7; }
