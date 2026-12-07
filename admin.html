@@ -2215,7 +2215,7 @@ function createUploadZone(id, folder, currentPath='') {
     <div class="upload-preview ${currentPath?'show':''}" id="prev-${id}">
       ${currentPath ? `<img src="${escAttr(currentPath)}" style="object-position: center;">` : '<img style="display:none">'}
       <div style="flex:1;">
-        <div class="upload-preview-name" id="prevname-${id}">${currentPath ? currentPath.split('/').pop() : ''}</div>
+        <div class="upload-preview-name" id="prevname-${id}">${escAttr(currentPath ? currentPath.split('/').pop() : '')}</div>
         <div class="upload-preview-path" id="prevpath-${id}">${escAttr(currentPath)}</div>
       </div>
       <button class="upload-preview-clear" onclick="clearUpload('${id}','${folder}')">✕</button>
@@ -2413,6 +2413,9 @@ function createPositionSelector(id, val='50% 50%', imgUrl='') {
   if (val === 'left center')   val = '0% 50%';
   if (val === 'right center')  val = '100% 50%';
 
+  // val kommer fra content.json — fald tilbage til midten, hvis den ikke er
+  // to procent-tal (fx "30% 70%"), så den aldrig kan bryde ud af style="…".
+  if (typeof val !== 'string' || !/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(val)) val = '50% 50%';
   const [x, y] = val.split(' ');
   // Hvis ingen imgUrl er givet, så prøv at slå det op (fallback for ældre kald)
   const currentImg = imgUrl || '';
@@ -2422,7 +2425,7 @@ function createPositionSelector(id, val='50% 50%', imgUrl='') {
       <label class="focus-picker-label">Billedfokus (klik på billedet)</label>
       <div class="focus-picker-container" onclick="setFocusPoint(event, '${id}')">
         <img src="${escAttr(currentImg)}" class="focus-picker-img" id="focus-img-${id}" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22112%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23222%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23444%22%20font-family%3D%22sans-serif%22%20font-size%3D%2210%22%20text-anchor%3D%22middle%22%3EIngen%20billede%3C%2Ftext%3E%3C%2Fsvg%3E'">
-        <div class="focus-picker-dot" id="focus-dot-${id}" style="left:${x}; top:${y};"></div>
+        <div class="focus-picker-dot" id="focus-dot-${id}" style="left:${escAttr(x)}; top:${escAttr(y)};"></div>
       </div>
       <input type="hidden" id="${id}" value="${escAttr(val)}">
     </div>`;
