@@ -61,6 +61,7 @@ function zp_gh_http_get($path) {
         $headers[] = 'Authorization: Bearer ' . GITHUB_TOKEN;
     }
     $ch = curl_init(zp_gh_base() . $path);
+    if ($ch === false) return [0, null];
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT        => 8,

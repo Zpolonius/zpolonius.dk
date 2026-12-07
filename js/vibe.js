@@ -19,6 +19,10 @@
   /* ---------- GitHub-data ----------
      Siden blokerer aldrig på GitHub. Er cachen forældet, opdateres den i baggrunden, så næste
      besøgende får friske tal. Mangler der data helt, hentes de nu, og siden genindlæses én gang. */
+  if (main.dataset.ghEmpty === '0') {
+    try { sessionStorage.removeItem('vibe-gh-reload'); } catch (e) {}
+  }
+
   if (main.dataset.ghStale === '1') {
     const empty = main.dataset.ghEmpty === '1';
     const note = document.getElementById('vGhNote');
