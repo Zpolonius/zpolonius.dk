@@ -25,6 +25,7 @@
   --blue-solid:       #2563eb; /* hvid tekst: 5,17:1 */
   --blue-solid-hover: #1d4ed8; /* hvid tekst: 6,70:1 */
   --green:        #41A447;
+  --error:        #f87171; /* 6,72:1 på --bg (#131313) */
   --font:         'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
   --overlay-bg:   rgba(8,8,8,0.92);
 
@@ -67,6 +68,7 @@
   --blue-solid:       #1550c0; /* hvid tekst: 7,14:1 */
   --blue-solid-hover: #1d4ed8; /* hvid tekst: 6,70:1 */
   --green:        #206b29;
+  --error:        #b91c1c; /* 5,88:1 på --bg (#f5f4f0) */
   --overlay-bg:   rgba(20,20,20,0.75);
   --origami-a:    #7a2fe0;
   --origami-ink:  #7a2fe0; /* 6,34:1 på --paper */
@@ -95,6 +97,7 @@
     --blue-solid:       #1550c0;
     --blue-solid-hover: #1d4ed8;
     --green:        #206b29;
+    --error:        #b91c1c;
     --overlay-bg:   rgba(20,20,20,0.75);
     --origami-a:    #7a2fe0;
     --origami-ink:  #7a2fe0;
@@ -436,8 +439,8 @@ p, li {
 .floating-cta:active { transform: scale(0.96); }
 
 /* ---- CONTACT OVERLAY ---- */
-.overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
-.overlay.active { opacity: 1; pointer-events: all; }
+.overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.35s ease, visibility 0s linear 0.35s; }
+.overlay.active { opacity: 1; pointer-events: all; visibility: visible; transition: opacity 0.35s ease, visibility 0s; }
 .overlay-bg { position: absolute; inset: 0; background: var(--overlay-bg); backdrop-filter: blur(6px); }
 .modal { position: relative; width: 100%; max-width: 620px; background: var(--bg); border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); transform: translateY(24px) scale(0.98); transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.35s ease, background 0.3s ease; opacity: 0; margin: 20px; max-height: 90vh; overflow-y: auto; }
 .overlay.active .modal { transform: translateY(0) scale(1); opacity: 1; }
@@ -459,7 +462,9 @@ p, li {
 .input::placeholder { color: var(--text-ghost); }
 .input:focus { border-color: var(--blue); background: var(--bg-card); }
 .input.valid { border-color: var(--green); }
-.input.error { border-color: #dc4040; }
+.input.error { border-color: var(--error); }
+.field-error { color: var(--error); font-size: 12px; line-height: 1.4; }
+.field-error:not(:empty) { margin-top: 6px; }
 textarea.input { resize: none; height: 100px; line-height: 1.6; }
 .pills { display: flex; gap: 8px; flex-wrap: wrap; }
 .pill { font-size: 11px; letter-spacing: 0.04em; padding: 8px 18px; border: 0.5px solid var(--border); color: var(--text-faint); transition: all 0.2s; background: transparent; border-radius: 100px; }
