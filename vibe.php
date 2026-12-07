@@ -167,6 +167,7 @@ if ($hasStats) {
 $finalTiles = max(40, min($yearCommits, 160));
 $oldest = $hasCommits ? $monthsLong[(int) $dk($commits[0]['ts'])->format('n') - 1] : '';
 $nf = function ($n) { return number_format($n, 0, ',', '.'); };
+$saveData = isset($_SERVER['HTTP_SAVE_DATA']) && in_array(strtolower(trim((string) $_SERVER['HTTP_SAVE_DATA'])), ['on', '1'], true);
 
 $buildLines = [
     ['p',   '❯ byg min forside'],
@@ -217,13 +218,13 @@ $buildLines = [
   <nav id="global-bottom-nav"></nav>
   <div id="global-floating-cta"></div>
 
-  <main id="vibe" data-gh-stale="<?= $ghStale ? '1' : '0' ?>" data-gh-empty="<?= $hasStats ? '0' : '1' ?>">
+  <main id="vibe" data-gh-stale="<?= $ghStale ? '1' : '0' ?>" data-gh-empty="<?= $hasStats ? '0' : '1' ?>" data-save-data="<?= $saveData ? '1' : '0' ?>">
 
 <!-- 1. Siden bygger sig selv -->
 <section id="s-build" class="v-tall" aria-labelledby="vibeTitle"><div class="v-stick"><div class="v-wrap v-build">
   <div>
     <div class="v-kicker v-mono">● bygget med AI</div>
-    <h1 id="vibeTitle"><?= implode('<br>', array_map($h, $heroLines)) ?></h1>
+    <h1 id="vibeTitle" tabindex="-1"><?= implode('<br>', array_map($h, $heroLines)) ?></h1>
     <p class="v-lead"><?= $h($txt('hero_lead', 'Scroll ned, og se hvordan denne side bliver til – fra prompt til færdig forside.')) ?></p>
     <div class="v-term v-mono" role="group" aria-label="Terminal">
       <div class="v-term-bar" aria-hidden="true"><i></i><i></i><i></i>&nbsp;~/zpolonius.dk — claude</div>
@@ -332,6 +333,24 @@ $buildLines = [
 </div></div></section>
 
   </main>
+
+  <!-- Agent-opstart (kun aktiv med JS; skjult uden JS) -->
+  <div id="vibeBoot" class="v-boot" hidden>
+    <div class="v-boot-backdrop" aria-hidden="true"></div>
+    <div class="v-boot-shell">
+      <div class="v-boot-win" id="vibeBootWin" aria-hidden="true">
+        <div class="v-boot-bar">
+          <i></i><i></i><i></i>
+          <span class="v-mono">claude — ~/zpolonius.dk/vibe</span>
+        </div>
+        <div class="v-boot-body v-mono" id="vibeBootLog"></div>
+      </div>
+      <div class="v-boot-actions">
+        <button type="button" id="vibeBootSkip" class="v-boot-skip">Spring over</button>
+      </div>
+    </div>
+  </div>
+  <button type="button" id="vibeReplayBadge" class="v-agent-badge v-mono" hidden><span class="v-agent-dot" aria-hidden="true"></span>bygget af AI · se igen</button>
 
   <!-- SHARED FOOTER -->
   <footer id="global-footer" class="footer"></footer>

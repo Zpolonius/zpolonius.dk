@@ -1,8 +1,9 @@
 /* ============================================
-   /VIBE — scroll-motor til vibe.php
+   /VIBE — agent-opstart + viewport-drevne scener
    Én rAF-løkke, kun transform/opacity, sticky scener, ingen scroll-hijacking.
    Uden JS eller med prefers-reduced-motion vises alt fladt i sin endelige
-   tilstand af css/vibe.css (så her sker der kun baggrundsopdatering af cachen).
+   tilstand af css/vibe.css (så her sker der kun baggrundsopdatering af cachen
+   samt visning af hjørne-badge).
    ============================================ */
 (function () {
   'use strict';
@@ -12,9 +13,18 @@
   const ease = t => 1 - Math.pow(1 - t, 3);
   const seg = (p, a, b) => clamp((p - a) / (b - a));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mqMotion = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  const mqData = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-data: reduce)') : { matches: false };
   const main = document.getElementById('vibe');
   if (!main) return;
+
+  const isSaveData = () => (
+    document.documentElement.dataset.saveData === '1'
+    || main.dataset.saveData === '1'
+    || Boolean(navigator.connection && navigator.connection.saveData === true)
+  );
+  const canAnimateMotion = () => !mqMotion.matches && document.documentElement.classList.contains('vibe-motion');
+  const canAnimateBoot = () => canAnimateMotion() && !mqData.matches && !isSaveData();
 
   /* ---------- GitHub-data ----------
      Siden blokerer aldrig på GitHub. Er cachen forældet, opdateres den i baggrunden, så næste
@@ -40,7 +50,243 @@
     }, empty ? 0 : 1500);
   }
 
-  if (reduce || !document.documentElement.classList.contains('vibe-motion')) return;
+  /* ---------- Agent-opstart (#42) ---------- */
+  const BOOT_KEY = 'vibe-agent-booted';
+  const BOOT_PROMPT = '❯ byg min vibe-side';
+  const bootWrap = document.getElementById('vibeBoot');
+  const bootWin = document.getElementById('vibeBootWin');
+  const bootLog = document.getElementById('vibeBootLog');
+  const bootSkip = document.getElementById('vibeBootSkip');
+  const replayBadge = document.getElementById('vibeReplayBadge');
+  const heroTitle = document.getElementById('vibeTitle');
+
+  let bootActive = false;
+  let bootTimers = [];
+  let ignoreScrollUntil = 0;
+  let onBootReset = null;
+  let onBootStep = null;
+  let onBootFinish = null;
+  let onReducedMotionEnable = null;
+
+  function clearBootTimers() {
+    bootTimers.forEach(id => clearTimeout(id));
+    bootTimers = [];
+  }
+
+  function focusMainContent() {
+    if (!heroTitle) return;
+    if (heroTitle.tabIndex !== -1) heroTitle.tabIndex = -1;
+    try { heroTitle.focus({ preventScroll: true }); } catch (e) { heroTitle.focus(); }
+  }
+
+  function onBootKeyDown(e) {
+    if (e.key === 'Escape') finishBoot({ focusMain: true });
+  }
+  function onBootScrollSkip(e) {
+    if (e && e.type === 'scroll' && performance.now() < ignoreScrollUntil) return;
+    finishBoot({ focusMain: true });
+  }
+  function onBootBackdropClick(e) {
+    const t = e.target;
+    if (t && typeof t.closest === 'function') {
+      if (t.closest('#vibeBootWin') || t.closest('#vibeBootSkip')) return;
+    }
+    finishBoot({ focusMain: true });
+  }
+
+  function bindBootSkipListeners() {
+    document.addEventListener('keydown', onBootKeyDown);
+    window.addEventListener('wheel', onBootScrollSkip, { passive: true });
+    window.addEventListener('touchmove', onBootScrollSkip, { passive: true });
+    window.addEventListener('scroll', onBootScrollSkip, { passive: true });
+    if (bootWrap) bootWrap.addEventListener('click', onBootBackdropClick);
+  }
+
+  function unbindBootSkipListeners() {
+    document.removeEventListener('keydown', onBootKeyDown);
+    window.removeEventListener('wheel', onBootScrollSkip);
+    window.removeEventListener('touchmove', onBootScrollSkip);
+    window.removeEventListener('scroll', onBootScrollSkip);
+    if (bootWrap) bootWrap.removeEventListener('click', onBootBackdropClick);
+  }
+
+  function setBootClasses(step) {
+    const cl = document.documentElement.classList;
+    cl.toggle('vibe-boot-1', step >= 1);
+    cl.toggle('vibe-boot-2', step >= 2);
+    cl.toggle('vibe-boot-3', step >= 3);
+  }
+
+  function finishBoot(opts = {}) {
+    clearBootTimers();
+    unbindBootSkipListeners();
+    const wasActive = bootActive;
+    bootActive = false;
+
+    const cl = document.documentElement.classList;
+    cl.remove('vibe-booting', 'vibe-boot-1', 'vibe-boot-2', 'vibe-boot-3');
+
+    const activeInsideBoot = bootWrap && document.activeElement && typeof document.activeElement.closest === 'function' && document.activeElement.closest('#vibeBoot');
+    if (bootWrap) {
+      bootWrap.classList.remove('is-leaving');
+      bootWrap.hidden = true;
+    }
+    if (replayBadge) replayBadge.hidden = false;
+
+    if (wasActive && typeof onBootFinish === 'function') onBootFinish();
+    if (opts.focusMain || activeInsideBoot) focusMainContent();
+  }
+
+  function addLogLine(cls, text) {
+    if (!bootLog) return null;
+    const line = document.createElement('div');
+    line.className = cls;
+    line.textContent = text;
+    bootLog.appendChild(line);
+    return line;
+  }
+
+  function syncReplayBadge() {
+    if (!replayBadge) return;
+    const reduced = mqMotion.matches;
+    replayBadge.disabled = reduced;
+    replayBadge.tabIndex = reduced ? -1 : 0;
+    replayBadge.classList.toggle('is-static', reduced);
+    if (reduced) replayBadge.setAttribute('aria-disabled', 'true');
+    else replayBadge.removeAttribute('aria-disabled');
+    replayBadge.innerHTML = `<span class="v-agent-dot" aria-hidden="true"></span>${reduced ? 'bygget af AI' : 'bygget af AI · se igen'}`;
+  }
+
+  function startBoot(opts = {}) {
+    const allowed = opts.manual ? canAnimateMotion() : canAnimateBoot();
+    if (!bootWrap || !bootLog || !allowed) {
+      finishBoot({ focusMain: false });
+      return;
+    }
+    clearBootTimers();
+    bootActive = true;
+    if (replayBadge) replayBadge.hidden = true;
+
+    if (opts.manual && (window.scrollY || 0) > 2) {
+      ignoreScrollUntil = performance.now() + 120;
+      const docStyle = document.documentElement.style;
+      const prevSB = docStyle.scrollBehavior;
+      docStyle.scrollBehavior = 'auto';
+      try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+      docStyle.scrollBehavior = prevSB;
+    } else {
+      ignoreScrollUntil = 0;
+    }
+    if (opts.manual && typeof onBootReset === 'function') onBootReset();
+
+    const cl = document.documentElement.classList;
+    cl.add('vibe-booting');
+    setBootClasses(0);
+
+    bootLog.innerHTML = '';
+    const promptLine = addLogLine('v-boot-prompt', '');
+    bootWrap.classList.remove('is-leaving');
+    bootWrap.hidden = false;
+    bindBootSkipListeners();
+
+    // Skriv prompten tegn for tegn over 450ms
+    const chars = Array.from(BOOT_PROMPT);
+    const charStep = Math.floor(420 / chars.length);
+    chars.forEach((_, idx) => {
+      bootTimers.push(setTimeout(() => {
+        if (!bootActive || !promptLine) return;
+        promptLine.textContent = chars.slice(0, idx + 1).join('');
+      }, idx * charStep));
+    });
+
+    let t1 = null, t2 = null, t3 = null;
+    bootTimers.push(setTimeout(() => {
+      if (!bootActive) return;
+      addLogLine('v-boot-say', 'Jeg starter med overskriften…');
+    }, 520));
+
+    bootTimers.push(setTimeout(() => {
+      if (!bootActive) return;
+      t1 = addLogLine('v-boot-tool', 'Skriver overskrift');
+      setBootClasses(1);
+      if (typeof onBootStep === 'function') onBootStep(1);
+    }, 860));
+
+    bootTimers.push(setTimeout(() => {
+      if (!bootActive) return;
+      if (t1) t1.classList.add('is-done');
+      t2 = addLogLine('v-boot-tool', 'Henter GitHub-data');
+      setBootClasses(2);
+      if (typeof onBootStep === 'function') onBootStep(2);
+    }, 1480));
+
+    bootTimers.push(setTimeout(() => {
+      if (!bootActive) return;
+      if (t2) t2.classList.add('is-done');
+      t3 = addLogLine('v-boot-tool', 'Tegner aktivitetskort');
+      setBootClasses(3);
+      if (typeof onBootStep === 'function') onBootStep(3);
+    }, 2120));
+
+    bootTimers.push(setTimeout(() => {
+      if (!bootActive) return;
+      if (t3) t3.classList.add('is-done');
+      addLogLine('v-boot-done', '✓ Færdig');
+    }, 2820));
+
+    bootTimers.push(setTimeout(() => {
+      if (!bootActive) return;
+      bootWrap.classList.add('is-leaving');
+      cl.remove('vibe-booting', 'vibe-boot-1', 'vibe-boot-2', 'vibe-boot-3');
+    }, 3180));
+
+    bootTimers.push(setTimeout(() => {
+      if (!bootActive) return;
+      finishBoot({ focusMain: false });
+    }, 3560));
+  }
+
+  function checkBootSession() {
+    try {
+      const seen = sessionStorage.getItem(BOOT_KEY) === '1';
+      sessionStorage.setItem(BOOT_KEY, '1');
+      return !seen;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  if (bootSkip) bootSkip.addEventListener('click', () => finishBoot({ focusMain: true }));
+  if (replayBadge) {
+    replayBadge.addEventListener('click', () => {
+      if (canAnimateMotion()) startBoot({ manual: true });
+    });
+  }
+
+  function onPrefChange() {
+    syncReplayBadge();
+    if (!canAnimateBoot() && bootActive) {
+      finishBoot({ focusMain: false });
+    }
+    if (mqMotion.matches) {
+      document.documentElement.classList.remove('vibe-motion');
+      if (typeof onReducedMotionEnable === 'function') onReducedMotionEnable();
+    }
+  }
+  const listenPref = (obj, fn) => {
+    if (!obj) return;
+    if (typeof obj.addEventListener === 'function') obj.addEventListener('change', fn);
+    else if (typeof obj.addListener === 'function') obj.addListener(fn);
+  };
+  listenPref(mqMotion, onPrefChange);
+  listenPref(mqData, onPrefChange);
+  listenPref(navigator.connection, onPrefChange);
+  syncReplayBadge();
+
+  if (!canAnimateMotion()) {
+    if (replayBadge) replayBadge.hidden = false;
+    return;
+  }
 
   // Seedet tilfældighed, så finalens fliser ligger ens hver gang
   let seed = 7;
@@ -92,7 +338,7 @@
   const heat = $('#vHeat'), heatN = $('#vHeatN');
   const cells = heat ? [...heat.children] : [];
   const counts = cells.map(c => +(c.dataset.n || 0));
-  cells.forEach(c => c.classList.remove('on')); // serveren leverer den endelige tilstand; her tændes de med scroll
+  cells.forEach(c => c.classList.remove('on')); // serveren leverer den endelige tilstand; her tændes de ved entry
   if (heatN) {
     // Fast bredde (endelige tal) så tickende tal ikke flytter resten af linjen
     heatN.style.display = 'inline-block';
@@ -253,31 +499,29 @@
     });
   }
 
-  /* ---------- 5. Projekter kører sidelæns ---------- */
+  /* ---------- 5. Projekter kører ind i billedet ---------- */
   const track = $('#vTrack');
   const uis = track ? [...track.querySelectorAll('.v-ui, .v-shot')] : []; // tegnet skærm eller skærmbillede (parallax)
-  if (track) track.removeAttribute('tabindex'); // rækken scroller ikke selv, mens den styres af siden
-  // Fokus (Tab) på et kort uden for billedet: scroll siden til den fremdrift, hvor kortet er synligt
   if (track) track.addEventListener('focusin', e => {
     const card = e.target.closest && e.target.closest('.v-pc');
     const sec = $('#s-proj');
     if (!card || !sec) return;
-    const stick = sec.querySelector('.v-stick');
-    const dist = Math.max(0, track.scrollWidth - innerWidth + 40);
-    if (dist <= 0) return;
-    const x = clamp(card.offsetLeft - (parseFloat(getComputedStyle(track).paddingLeft) || 0), 0, dist);
-    const t = 1 - Math.pow(1 - x / dist, 1 / 3); // omvendt ease()
-    const p = 0.08 + t * 0.84;
-    const range = Math.max(1, sec.offsetHeight - stick.offsetHeight);
-    const top = parseFloat(getComputedStyle(stick).top) || 0;
-    const secTop = sec.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: secTop - top + p * range, behavior: 'instant' });
+    const projScene = SCENES.find(s => s.el === sec);
+    if (projScene && projScene.state !== 'done') {
+      projScene.state = 'done';
+      projScene.p = 1;
+      projScene.fn(1);
+    }
+    if (typeof card.scrollIntoView === 'function') {
+      try { card.scrollIntoView({ behavior: 'auto', inline: 'nearest', block: 'nearest' }); } catch (err) {}
+    }
   });
   function proj(p) {
     if (!track) return;
-    const dist = Math.max(0, track.scrollWidth - innerWidth + 40);
-    track.style.transform = `translateX(${-dist * ease(seg(p, 0.08, 0.92))}px)`;
-    uis.forEach((ui, i) => { ui.style.transform = `translateX(${(p - i / uis.length) * -40}px)`; });
+    const t = ease(seg(p, 0.04, 0.9));
+    track.style.opacity = clamp(p * 3, 0, 1);
+    track.style.transform = `translateX(${(1 - t) * 140}px)`;
+    uis.forEach((ui, i) => { ui.style.transform = `translateX(${(p - i / Math.max(1, uis.length)) * -40}px)`; });
   }
 
   /* ---------- 6. Finalen: commits samler sig til én side ---------- */
@@ -324,31 +568,169 @@
   }
   setCtaLive(false);
 
-  /* ---------- Scroll-motor ---------- */
-  const SCENES = [['#s-build', build], ['#s-stats', stats], ['#s-skills', skills], ['#s-proj', proj], ['#s-final', finale]]
-    .map(([sel, fn]) => [$(sel), fn]).filter(([el]) => el);
+  /* ---------- Viewport-styret tidsmotor (én rAF-løkke) ---------- */
+  const SCENES = [
+    ['#s-build', build, 1600],
+    ['#s-stats', stats, 1600],
+    ['#s-skills', skills, 1800],
+    ['#s-proj', proj, 1600],
+    ['#s-final', finale, 2000],
+  ].map(([sel, fn, dur]) => ({ el: $(sel), fn, dur, state: 'idle', start: 0, p: 0 })).filter(s => s.el);
 
-  // Fremdrift 0..1 gennem en fastholdt scene (aflæst mod menuens faste højde)
-  function progress(el) {
-    const stick = el.querySelector('.v-stick');
-    const top = parseFloat(getComputedStyle(stick).top) || 0;
-    const r = el.getBoundingClientRect();
-    return clamp((top - r.top) / Math.max(1, r.height - stick.offsetHeight));
+  const sceneByEl = new Map(SCENES.map(s => [s.el, s]));
+
+  function triggerScene(s, now = performance.now()) {
+    if (!s || s.state !== 'idle') return;
+    s.state = 'playing';
+    s.start = now;
   }
 
+  function completeScene(s) {
+    if (!s || s.state === 'done') return;
+    s.state = 'done';
+    s.p = 1;
+    s.fn(1);
+  }
+
+  onBootReset = () => {
+    const buildScene = SCENES.find(s => s.el && s.el.id === 's-build');
+    const statsScene = SCENES.find(s => s.el && s.el.id === 's-stats');
+    if (buildScene) {
+      buildScene.state = 'idle';
+      buildScene.p = 0;
+      lastTerm = null;
+      build(0);
+    }
+    if (statsScene) {
+      statsScene.state = 'idle';
+      statsScene.p = 0;
+      odoDone = false;
+      rollOdos(false);
+      lit = 0;
+      cells.forEach(c => c.classList.remove('on'));
+      if (heatN) heatN.textContent = '0';
+    }
+  };
+
+  onBootStep = step => {
+    const buildScene = SCENES.find(s => s.el && s.el.id === 's-build');
+    const statsScene = SCENES.find(s => s.el && s.el.id === 's-stats');
+    if (step === 2) {
+      if (statsScene && !odoDone && odos.length) { odoDone = true; rollOdos(true); }
+      if (buildScene) { triggerScene(buildScene, performance.now()); request(); }
+    } else if (step === 3) {
+      if (buildScene) completeScene(buildScene);
+      if (statsScene && statsScene.el.getBoundingClientRect().top < innerHeight * 0.95) {
+        triggerScene(statsScene, performance.now());
+        request();
+      }
+    }
+  };
+
+  onBootFinish = () => {
+    completeScene(SCENES.find(s => s.el && s.el.id === 's-build'));
+    request();
+  };
+
+  let motionDisabled = false;
+  let io = null;
   let queued = false;
-  function frame() {
-    queued = false;
-    SCENES.forEach(([el, fn]) => fn(progress(el)));
-    git();
+
+  function completeGit() {
+    if (!geo) return;
+    geo.paths.forEach(({ el }) => { el.style.strokeDashoffset = 0; });
+    if (head) head.style.transform = `translate(${innerWidth <= 860 ? 0 : -8}px, ${geo.last}px)`;
+    items.forEach((it, i) => {
+      if (geo.dots[i]) geo.dots[i].setAttribute('r', 7);
+      it.classList.add('on');
+      const m = it.querySelector('.msg');
+      if (m && m.dataset.full != null) unscramble(m, m.dataset.full);
+    });
   }
-  const request = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+
+  onReducedMotionEnable = () => {
+    motionDisabled = true;
+    queued = false;
+    if (io) io.disconnect();
+    removeEventListener('scroll', request);
+    removeEventListener('resize', request);
+    SCENES.forEach(s => {
+      s.state = 'done';
+      s.p = 1;
+      s.fn(1);
+    });
+    sks.forEach((sk, i) => {
+      sk.style.transform = '';
+      if (skIns[i]) skIns[i].style.transform = '';
+      if (skBars[i]) skBars[i].style.transform = '';
+    });
+    if (track) track.style.transform = '';
+    if (endEl) {
+      endEl.style.opacity = 1;
+      endEl.style.visibility = 'visible';
+      endEl.style.transform = '';
+    }
+    completeGit();
+  };
+
+  function frame(now = performance.now()) {
+    queued = false;
+    if (motionDisabled) return;
+    let active = false;
+    SCENES.forEach(s => {
+      if (s.state === 'idle' && !(bootActive && s.el.id === 's-build')) {
+        const r = s.el.getBoundingClientRect();
+        if (r.bottom <= 0) {
+          completeScene(s);
+        } else if (r.top < innerHeight * 0.9 && r.bottom > 0) {
+          triggerScene(s, now);
+        }
+      }
+      if (s.state === 'playing') {
+        s.p = clamp((now - s.start) / s.dur);
+        s.fn(s.p);
+        if (s.p >= 1) s.state = 'done';
+        else active = true;
+      }
+    });
+    git();
+    if (active) request();
+  }
+
+  const request = () => { if (!motionDisabled && !queued) { queued = true; requestAnimationFrame(frame); } };
+
+  if ('IntersectionObserver' in window) {
+    io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const s = sceneByEl.get(entry.target);
+        if (!s || (bootActive && s.el.id === 's-build')) return;
+        triggerScene(s, performance.now());
+        request();
+      });
+    }, { threshold: 0.12 });
+    SCENES.forEach(s => io.observe(s.el));
+  }
+
   addEventListener('scroll', request, { passive: true });
   addEventListener('resize', request);
   if ('ResizeObserver' in window) {
-    new ResizeObserver(() => { layoutGit(); request(); }).observe(main);
+    new ResizeObserver(() => {
+      if (motionDisabled) return;
+      layoutGit();
+      request();
+    }).observe(main);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layoutGit(); request(); });
+
   layoutGit();
-  frame();
+  SCENES.forEach(s => s.fn(0));
+
+  // Start agent-opstart første gang pr. session, ellers vis hjørne-badge og spil første scene
+  if (canAnimateBoot() && checkBootSession()) {
+    startBoot();
+  } else {
+    if (replayBadge) replayBadge.hidden = false;
+    frame(performance.now());
+  }
 })();

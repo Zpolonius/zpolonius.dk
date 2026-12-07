@@ -708,6 +708,80 @@
     }
     .cta-text { font-size: 14px; color: var(--text-muted); line-height: 1.6; max-width: 480px; }
     .cta-text strong { color: var(--text); font-weight: 500; }
+
+    /* ---- VIBE TEASER (forside) ---- */
+    .vibe-teaser { border-bottom: 0.5px solid var(--border); }
+    .vibe-teaser-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 36px;
+      align-items: center;
+      padding: 36px 40px;
+    }
+    .vibe-teaser-copy { min-width: 0; }
+    .vibe-teaser-headline {
+      margin: 0 0 12px;
+      font-size: clamp(22px, 2.6vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .vibe-teaser-accent { color: var(--blue); }
+    .vibe-teaser-desc {
+      margin: 0 0 22px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      max-width: 42ch;
+    }
+    .vibe-teaser-term {
+      min-width: 0;
+      max-width: 100%;
+      background: #0b0b0c;
+      color: #e8e8e8;
+      border: 0.5px solid var(--border-md);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "JetBrains Mono", monospace;
+    }
+    .vibe-teaser-term-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.68);
+    }
+    .vibe-teaser-term-bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a3a3d; flex-shrink: 0; }
+    .vibe-teaser-term-bar span { margin-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vibe-teaser-term-body {
+      padding: 16px 18px;
+      font-size: 13px;
+      line-height: 1.75;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .vibe-teaser-commit {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      min-width: 0;
+    }
+    .vibe-teaser-sha { color: #60a5fa; flex-shrink: 0; }
+    .vibe-teaser-msg { color: rgba(255, 255, 255, 0.88); min-width: 0; overflow-wrap: anywhere; }
+    .vibe-teaser-total { color: #4ade80; margin-top: 6px; font-weight: 600; }
+    @media (max-width: 860px) {
+      .vibe-teaser-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        padding: 28px 20px;
+      }
+      .vibe-teaser-term-body { font-size: 12px; padding: 14px; }
+    }
   </style>
 </head>
 <body>
@@ -768,15 +842,28 @@
   <div class="card-hand" id="bentoGrid" aria-busy="true"></div>
   </section>
 
-  <!-- VIBE-KODE — statisk teaser (ingen GitHub-kald); den primære CTA på forsiden forbliver checkout -->
+  <!-- VIBE-KODE — statisk teaser ("Jeg bygger med AI. Se commits, skills og projekter – live."); ingen GitHub-kald; den primære CTA på forsiden forbliver checkout -->
   <section class="vibe-teaser" aria-labelledby="vibeTeaserTitle">
     <div class="section-header">
       <h2 class="section-title" id="vibeTeaserTitle">Vibe-kode</h2>
       <a href="vibe" class="section-link">Se det hele →</a>
     </div>
-    <div class="section-footer" style="justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
-      <p style="margin:0; font-size:15px; color:var(--text-muted);">Jeg bygger med AI. Se commits, skills og projekter – live.</p>
-      <a href="vibe" class="btn-outline">Åbn vibe-kode →</a>
+    <div class="vibe-teaser-body">
+      <div class="vibe-teaser-copy">
+        <h3 class="vibe-teaser-headline">Jeg bygger med AI. <span class="vibe-teaser-accent">Se commits, skills og projekter – live.</span></h3>
+        <p class="vibe-teaser-desc">Hele zpolonius.dk er bygget sammen med AI-agenter. Scroll gennem historikken og se, hvordan det foregår.</p>
+        <a href="vibe" class="btn-outline">Åbn vibe-kode →</a>
+      </div>
+      <div class="vibe-teaser-term" aria-hidden="true">
+        <div class="vibe-teaser-term-bar"><i></i><i></i><i></i><span>git log --oneline</span></div>
+        <div class="vibe-teaser-term-body">
+          <div class="vibe-teaser-commit"><span class="vibe-teaser-sha">a74c139</span><span class="vibe-teaser-msg">Move the card hand into its own widget</span></div>
+          <div class="vibe-teaser-commit"><span class="vibe-teaser-sha">cb54a3e</span><span class="vibe-teaser-msg">Turn the profile boxes into a hand of cards</span></div>
+          <div class="vibe-teaser-commit"><span class="vibe-teaser-sha">d135d39</span><span class="vibe-teaser-msg">Use the card hint from admin</span></div>
+          <div class="vibe-teaser-commit"><span class="vibe-teaser-sha">9ea98cf</span><span class="vibe-teaser-msg">Add /vibe with live GitHub data</span></div>
+          <div class="vibe-teaser-total">… 107 commits på denne side</div>
+        </div>
+      </div>
     </div>
   </section>
 
