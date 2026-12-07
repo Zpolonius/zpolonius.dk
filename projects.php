@@ -68,7 +68,7 @@ foreach ($projects as $p) {
 }
 ?>
   <script type="application/ld+json"><?= json_encode($collection, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
-  <link rel="stylesheet" href="css/style.css?v=1.5.4">
+  <link rel="stylesheet" href="css/style.css?v=1.5.5">
   <link rel="stylesheet" href="css/card-hand.css?v=1.0.0">
   <style>
     .page-hero {
@@ -289,7 +289,7 @@ foreach ($data['specialer'] ?? [] as $s):
   <script src="js/card-hand.js?v=1.0.1"></script>
 
 
-  <script src="js/main.js?v=1.5.5"></script>
+  <script src="js/main.js?v=1.5.6"></script>
   <script>
     function esc(str) {
       if (!str) return '';

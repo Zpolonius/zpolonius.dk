@@ -30,3 +30,11 @@ define('DB_HOST', 'INDSÆT_HOST_HER');
 define('DB_NAME', 'INDSÆT_DATABASENAVN_HER');
 define('DB_USER', 'INDSÆT_BRUGERNAVN_HER');
 define('DB_PASS', 'INDSÆT_PASSWORD_HER');
+
+// GitHub-statistik til /vibe (api/github.php) — alle valgfri.
+// Brugernavn hvis det ikke er Zpolonius (kun bogstaver, tal og bindestreg):
+// define('GITHUB_USER', 'Zpolonius');
+// Personligt token (kun læseadgang til offentlige data) giver højere rate limit:
+// define('GITHUB_TOKEN', 'INDSÆT_DIT_TOKEN_HER');
+// Anden API-base-URL (bruges kun til test mod en mock):
+// define('GITHUB_API_BASE', 'https://api.github.com');

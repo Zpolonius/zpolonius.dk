@@ -21,6 +21,7 @@ $staticPages = [
     "insights" => 0.9,
     "cv" => 0.8,
     "recommendations" => 0.7,
+    "vibe" => 0.7,
     "contact" => 0.6
 ];
 

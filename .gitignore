@@ -17,3 +17,7 @@ data/analytics.json
 data/*.bak*
 data/content.*.json
 data/content (*).json
+
+# GitHub-cache til /vibe (runtime-data) samt lås- og tmp-filer
+data/github-cache.json
+data/github-cache.*

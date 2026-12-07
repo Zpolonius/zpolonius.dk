@@ -1,0 +1,248 @@
+/* ============================================
+   /VIBE — siden der bygger sig selv mens du scroller
+   Hører til vibe.php + js/vibe.js. Bruger sidens tokens fra style.css
+   (--bg, --text, --blue, --green, --border-md …); lys/mørk styres af data-theme.
+
+   Grundtilstanden er "fladt": alle scener vises i deres endelige tilstand uden
+   sticky-fastholdelse (uden JS, og med prefers-reduced-motion). Klassen
+   .vibe-motion på <html> (sat i vibe.php når bevægelse er tilladt) slår
+   de scroll-styrede, fastholdte scener til. Kun transform/opacity animeres.
+   ============================================ */
+
+/* ---- Farver der ikke findes i style.css ---- */
+:root {
+  --v-card:   #0f0f0f;
+  --v-purple: #9b6cf6;
+  --v-heat0:  rgba(255,255,255,0.06);
+}
+:root[data-theme="light"] {
+  --v-card:   #ffffff;
+  --v-purple: #6d28d9;
+  --v-heat0:  rgba(0,0,0,0.07);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --v-card:   #ffffff;
+    --v-purple: #6d28d9;
+    --v-heat0:  rgba(0,0,0,0.07);
+  }
+}
+
+/* Mobilens y-snap i style.css kæmper mod scroll-styrede scener */
+html { scroll-snap-type: none; }
+#vibe { overflow-x: clip; background: var(--bg); color: var(--text); }
+#vibe section { scroll-snap-align: none; }
+
+.v-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+.v-wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+  padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+}
+#vibe *, #vibe *::before, #vibe *::after { min-width: 0; }
+#vibe h1, #vibe h2 { letter-spacing: -0.03em; line-height: 1.05; margin: 0; color: var(--text); }
+#vibe h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 800; }
+#vibe h2 { font-size: clamp(30px, 4vw, 48px); font-weight: 800; }
+#vibe h2.v-big { font-size: clamp(40px, 7vw, 88px); }
+.v-lead { font-size: 18px; color: var(--text-muted); max-width: 34em; margin: 18px 0 0; }
+.v-kicker { font-size: 14px; color: var(--green); margin-bottom: 14px; }
+
+/* ---- Grundtilstand: fladt ---- */
+.v-tall { position: relative; }
+.v-stick { padding-block: clamp(48px, 8vw, 96px); }
+
+/* ---- Bevægelse: fastholdte scener ---- */
+.vibe-motion .v-stick {
+  position: sticky; top: var(--nav-h, 71px);
+  height: calc(100vh - var(--nav-h, 71px)); height: calc(100svh - var(--nav-h, 71px));
+  display: flex; align-items: center; overflow: hidden; overflow: clip; padding-block: 0; /* clip: fokus må aldrig scrolle containeren sidelæns */
+}
+.vibe-motion #s-build  { height: 340vh; }
+.vibe-motion #s-stats  { height: 260vh; }
+.vibe-motion #s-skills { height: calc(140vh + var(--n, 6) * 30vh); }
+.vibe-motion #s-proj   { height: 300vh; }
+.vibe-motion #s-final  { height: 280vh; }
+@media (max-width: 768px) {
+  /* Bundmenuen ligger fast nederst: hold scenernes indhold fri af den */
+  .vibe-motion .v-stick { padding-bottom: var(--bottom-nav-h, 0px); }
+}
+
+/* ---- Scene 1: terminal + mini-forside ---- */
+.v-build { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: center; width: 100%; }
+.v-term { background: #0b0b0c; color: rgba(255,255,255,0.82); border: 0.5px solid rgba(255,255,255,0.14); border-radius: 14px; overflow: hidden; margin-top: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+.v-term-bar { display: flex; gap: 7px; align-items: center; padding: 11px 14px; border-bottom: 0.5px solid rgba(255,255,255,0.08); font-size: 12px; color: rgba(255,255,255,0.65); }
+.v-term-bar i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a3d; }
+.v-term-body { padding: 18px 18px 20px; font-size: 14px; line-height: 1.85; min-height: 250px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.v-term-body .ok { color: #4ade80; }
+.v-term-body .p { color: #4ade80; }
+.v-term-body .dim { color: rgba(255,255,255,0.65); }
+.v-cursor { display: inline-block; width: 8px; height: 16px; background: #e8e8e8; vertical-align: -3px; animation: v-blink 1s steps(2) infinite; }
+@keyframes v-blink { 50% { opacity: 0; } }
+.v-browser { background: var(--v-card); border: 0.5px solid var(--border-md); border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 11; display: flex; flex-direction: column; transition: border-color 0.4s, box-shadow 0.4s; }
+.v-browser.done { border-color: var(--green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 18%, transparent); }
+.v-browser-bar { display: flex; gap: 7px; align-items: center; padding: 9px 12px; border-bottom: 0.5px solid var(--border-md); font-size: 11px; color: var(--text-faint); }
+.v-browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--border-md); }
+.v-url { margin-left: 8px; padding: 3px 10px; border-radius: 100px; background: var(--v-heat0); }
+.v-site { position: relative; flex: 1; padding: 4% 5%; display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: auto 1fr auto; gap: 4% 5%; }
+.vibe-motion .v-blk { opacity: 0; }
+.v-m-nav { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: clamp(10px, 1.2vw, 14px); color: var(--text); }
+.v-m-nav span { display: flex; gap: 8px; }
+.v-m-nav span i { width: 28px; height: 6px; border-radius: 3px; background: var(--border-md); }
+.v-m-hero { display: flex; flex-direction: column; gap: 6%; justify-content: center; color: var(--text); }
+.v-m-hero b { font-size: clamp(14px, 2.3vw, 30px); line-height: 1; letter-spacing: -0.03em; }
+.v-m-hero small { font-size: clamp(8px, 0.9vw, 11px); color: var(--text-muted); }
+.v-m-cta { align-self: flex-start; background: var(--blue-solid); color: #fff; border-radius: 100px; padding: 5px 12px; font-size: clamp(8px, 0.9vw, 11px); font-weight: 600; }
+.v-m-face { border-radius: 50% 50% 12px 12px; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--blue) 40%, var(--v-card)) 0 26%, transparent 27%), linear-gradient(180deg, transparent 52%, color-mix(in srgb, var(--blue) 30%, var(--v-card)) 52%); border: 0.5px solid var(--border-md); }
+.v-m-cards { grid-column: 1 / -1; display: flex; justify-content: center; padding-top: 2%; }
+.v-m-cards i { width: 13%; aspect-ratio: 5 / 7; margin-inline: -1%; border-radius: 5px; background: var(--v-card); border: 1px solid var(--border-md); box-shadow: 0 4px 10px rgba(0,0,0,0.18); transform: rotate(calc((var(--k) - 2.5) * 4deg)) translateY(calc((var(--k) - 2.5) * (var(--k) - 2.5) * 2px)); }
+.v-m-cards i:nth-child(odd)  { border-top: 3px solid var(--blue); }
+.v-m-cards i:nth-child(even) { border-top: 3px solid var(--green); }
+.v-m-bird { position: absolute; right: 6%; top: 30%; width: 9%; aspect-ratio: 1; background: linear-gradient(135deg, #8b3ff1, #46d2f2); clip-path: polygon(0 60%, 55% 40%, 100% 0, 70% 55%, 40% 100%); }
+
+/* ---- Scene 2: tællere + aktivitetskort ---- */
+.v-stats { width: 100%; }
+.v-odos { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: 24px; margin: 36px 0 34px; }
+.v-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.v-ghnote { margin: 0 auto; padding-block: 24px; font-size: 13px; color: var(--text-faint); text-align: center; }
+.v-odo-n { position: relative; font-size: clamp(44px, 6vw, 76px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; display: flex; font-variant-numeric: tabular-nums; color: var(--text); }
+.v-odo-col { display: inline-block; height: 1em; overflow: hidden; }
+.v-odo-col span { display: block; transition: transform 1.6s cubic-bezier(0.16, 0.84, 0.2, 1); }
+.v-odo-col span b { display: block; height: 1em; font-weight: 800; }
+.v-odo-l { color: var(--text-muted); font-size: 15px; margin-top: 10px; }
+.v-heat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.v-heat-head strong { font-size: 22px; font-variant-numeric: tabular-nums; color: var(--text); }
+.v-heat { display: grid; grid-template-columns: repeat(53, minmax(0, 1fr)); grid-template-rows: repeat(7, auto); grid-auto-flow: column; gap: 3px; }
+.v-heat i { aspect-ratio: 1; border-radius: 2px; background: var(--v-heat0); transition: background-color 0.25s; }
+.v-heat i.fut { background: transparent; }
+.v-heat i.on { background: var(--green); background: color-mix(in srgb, var(--green) var(--a), var(--v-heat0)); }
+.v-months { display: flex; justify-content: space-between; color: var(--text-faint); font-size: 13px; margin-top: 8px; }
+@media (max-width: 600px) { .v-heat { gap: 1px; } .v-heat i { border-radius: 1px; } }
+
+/* ---- Scene 3: git-graf ---- */
+#s-git { padding-block: clamp(72px, 10vw, 140px); overflow-x: clip; }
+.v-git { position: relative; margin-top: 48px; padding-left: 120px; }
+.v-git svg { position: absolute; left: 0; top: 0; width: 120px; height: 100%; overflow: visible; display: none; }
+.v-git path { fill: none; stroke-width: 3; stroke-linecap: round; }
+.v-git.is-ready svg { display: block; }
+.v-git ol { list-style: none; margin: 0; padding: 0; }
+.v-commit { position: relative; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; background: var(--v-card); border: 0.5px solid var(--border-md); border-radius: 12px; padding: 16px 20px; margin-bottom: 22px; }
+.vibe-motion .v-commit { opacity: 0.12; transform: translateX(28px); transition: opacity 0.45s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s; }
+.vibe-motion .v-commit.on { opacity: 1; transform: none; }
+.v-commit .d { font-size: 13px; color: var(--text-faint); min-width: 62px; }
+.v-commit .r { font-size: 12px; padding: 3px 10px; border-radius: 100px; border: 0.5px solid currentColor; overflow-wrap: anywhere; }
+.v-commit .msg { flex: 1 1 300px; font-size: 16px; color: var(--text); overflow-wrap: anywhere; }
+.v-commit .sha { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; padding: 2px 6px; font-size: 12px; color: var(--text-faint); text-decoration: none; }
+.v-commit .sha:hover { color: var(--blue); text-decoration: underline; }
+.v-lane-0 { color: var(--blue); }
+.v-lane-1 { color: var(--green); }
+.v-lane-2 { color: var(--v-purple); }
+.v-head { display: none; position: absolute; left: 0; top: 0; margin-top: -11px; font-size: 12px; font-weight: 700; line-height: 16px; color: #fff; background: var(--blue-solid); padding: 3px 8px; border-radius: 6px; white-space: nowrap; will-change: transform; }
+.v-git.is-ready .v-head { display: block; }
+
+/* ---- Scene 4: skills ---- */
+.v-skills { width: 100%; display: flex; flex-direction: column; }
+.v-table { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 200px)); gap: 16px; justify-content: center; }
+.v-sk { position: relative; aspect-ratio: 5 / 7; perspective: 1200px; }
+.v-sk-in { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); }
+.v-face { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--border-md); overflow: hidden; box-shadow: -4px 8px 22px rgba(0,0,0,0.25); }
+.v-front { background: var(--v-card); padding: 16px; display: flex; flex-direction: column; gap: 10px; transform: rotateY(180deg); }
+.v-back { background-color: var(--v-card); background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--blue) 28%, transparent) 0 1px, transparent 1px 8px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--blue) 28%, transparent) 0 1px, transparent 1px 8px); display: grid; place-items: center; }
+.v-back b { background: var(--v-card); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-md); font-weight: 800; letter-spacing: 0.12em; color: var(--blue); }
+.v-front .n { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; color: var(--text); }
+.v-front p { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.45; overflow-wrap: anywhere; }
+.v-bar { margin-top: auto; height: 5px; border-radius: 5px; background: var(--v-heat0); overflow: hidden; }
+.v-bar i { display: block; height: 100%; width: 100%; background: var(--green); transform-origin: left center; }
+.v-front a.n { text-decoration: underline; text-decoration-color: var(--border-md); text-underline-offset: 3px; }
+.v-front a.n::after { content: " ↗"; font-weight: 400; color: var(--text-faint); }
+.v-front a.n:hover { color: var(--blue); text-decoration-color: currentColor; }
+.v-front a.n:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
+.v-state { font-size: 12px; color: var(--text-faint); }
+.v-state.done { color: var(--green); }
+.vibe-motion .v-skills { height: 100%; padding-block: 9vh 4vh; }
+.vibe-motion .v-table { position: relative; display: block; flex: 1; margin-top: 20px; }
+.vibe-motion .v-sk {
+  --cw: clamp(150px, 16vw, 210px);
+  position: absolute; left: 50%; top: 50%; width: var(--cw); aspect-ratio: 5 / 7;
+  margin: calc(var(--cw) * -0.7) 0 0 calc(var(--cw) * -0.5);
+}
+
+/* ---- Scene 5: projekter ---- */
+.v-proj { width: 100%; display: flex; flex-direction: column; gap: 32px; }
+.v-proj .v-wrap { width: 100%; }
+.v-track { display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 max(16px, 5vw) 12px; }
+.v-pc { flex: 0 0 min(78vw, 420px); scroll-snap-align: start; background: var(--v-card); border: 0.5px solid var(--border-md); border-radius: 16px; overflow: hidden; --c: var(--blue); }
+.v-acc-green  { --c: var(--green); }
+.v-acc-purple { --c: var(--v-purple); }
+.v-screen { height: 200px; overflow: hidden; position: relative; background: color-mix(in srgb, var(--c) 16%, var(--v-card)); border-bottom: 0.5px solid var(--border-md); }
+.v-ui { position: absolute; inset: 18px -40px 0 18px; border-radius: 10px 10px 0 0; background: var(--v-card); border: 0.5px solid var(--border-md); padding: 14px; display: grid; gap: 8px; align-content: start; }
+.v-shot { position: absolute; top: 0; left: -40px; width: calc(100% + 80px); max-width: none; height: 100%; object-fit: cover; object-position: top left; display: block; }
+.v-ui i { height: 8px; border-radius: 4px; background: var(--border-md); }
+.v-ui i:first-child { width: 40%; height: 12px; background: color-mix(in srgb, var(--c) 70%, transparent); }
+.v-pc-b { padding: 20px 22px 22px; }
+.v-pc-b h3 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; color: var(--text); overflow-wrap: anywhere; }
+.v-pc-b p { margin: 0; color: var(--text-muted); font-size: 15px; overflow-wrap: anywhere; }
+.v-pc-b .v-mono { display: block; margin-top: 14px; font-size: 12px; color: var(--text-faint); }
+.v-pc-link { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--c); text-decoration: none; }
+.v-pc-link:hover { text-decoration: underline; }
+.v-acc-purple .v-pc-link { color: var(--v-purple); }
+.vibe-motion .v-proj { height: 100%; justify-content: center; }
+.vibe-motion .v-track { overflow: visible; scroll-snap-type: none; will-change: transform; padding-bottom: 0; padding-right: 0; }
+
+/* ---- Scene 6: finalen ---- */
+.v-final { position: relative; width: 100%; text-align: center; }
+.v-end { text-align: center; }
+.v-end p { color: var(--text-muted); font-size: 18px; margin: 16px auto 26px; max-width: 30em; }
+.v-end small { display: block; margin-top: 10px; color: var(--text-faint); font-size: 13px; }
+.v-tile { position: absolute; left: 50%; top: 50%; width: var(--t); height: var(--t); margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2); border-radius: 3px; will-change: transform, opacity; }
+.vibe-motion .v-final { height: 100%; }
+.vibe-motion .v-end { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
+
+/* Den ene primære knap på siden (X1 i main.js skjuler menuknappen, når den er i billedet) */
+.vibe-cta {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  background: var(--blue-solid); color: #fff; border: none; border-radius: 100px;
+  padding: 14px 26px; font-family: var(--font); font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: filter 0.2s, transform 0.2s;
+}
+.vibe-cta:hover { background: var(--blue-solid-hover); transform: translateY(-1px); }
+.vibe-cta:focus-visible, .v-track:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .v-build { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .v-term { margin-top: 16px; }
+  .v-term-body { font-size: 11.5px; min-height: 150px; padding: 10px 14px; line-height: 1.7; }
+  .v-lead { font-size: 16px; }
+  .v-build .v-lead { font-size: 14px; margin-top: 10px; }
+  #s-build h1 { font-size: clamp(32px, 9vw, 44px); }
+  .v-git { padding-left: 56px; }
+  .v-git svg { width: 56px; }
+  .v-head { display: none !important; }
+}
+@media (max-width: 719px) {
+  .vibe-motion .v-sk {
+    --cw: calc(50vw - 24px);
+    width: var(--cw); aspect-ratio: 4 / 3;
+    margin: calc(var(--cw) * -0.375) 0 0 calc(var(--cw) * -0.5);
+  }
+  .v-front { padding: 12px; gap: 6px; }
+  .v-front p { font-size: 12px; }
+  .vibe-motion .v-skills { padding-block: 7vh 3vh; }
+}
+
+/* Reduceret bevægelse: alt vises i endelig tilstand, ingen fastholdelse, ingen animation */
+@media (prefers-reduced-motion: reduce) {
+  .v-tall { height: auto !important; }
+  .v-stick { position: relative !important; top: auto !important; height: auto !important; overflow: visible !important; display: block !important; padding-block: clamp(48px, 8vw, 96px) !important; }
+  .v-cursor { animation: none; }
+  .v-blk { opacity: 1 !important; transform: none !important; }
+  .v-commit { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .v-end { position: relative !important; opacity: 1 !important; transform: none !important; }
+  .v-final { height: auto !important; }
+  .v-tile { display: none; }
+  .v-track { overflow-x: auto !important; scroll-snap-type: x mandatory !important; transform: none !important; padding: 0 max(16px, 5vw) 12px !important; }
+  .v-ui, .v-shot { transform: none !important; }
+  .v-table { position: static !important; display: grid !important; }
+  .v-sk { position: relative !important; left: auto !important; top: auto !important; width: auto !important; margin: 0 !important; aspect-ratio: 5 / 7 !important; transform: none !important; }
+  .v-sk-in { transform: rotateY(180deg) !important; }
+  .v-odo-col span { transition: none; }
+}
