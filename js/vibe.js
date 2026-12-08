@@ -62,6 +62,7 @@
 
   let bootActive = false;
   let bootTimers = [];
+  let bootRafId = 0;
   let ignoreScrollUntil = 0;
   let onBootReset = null;
   let onBootStep = null;
@@ -71,6 +72,10 @@
   function clearBootTimers() {
     bootTimers.forEach(id => clearTimeout(id));
     bootTimers = [];
+    if (bootRafId && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(bootRafId);
+    }
+    bootRafId = 0;
   }
 
   function focusMainContent() {
@@ -157,6 +162,39 @@
     replayBadge.innerHTML = `<span class="v-agent-dot" aria-hidden="true"></span>${reduced ? 'bygget af AI' : 'bygget af AI · se igen'}`;
   }
 
+  function typeBootPrompt(promptLine) {
+    if (!promptLine) return;
+    const chars = Array.from(BOOT_PROMPT);
+    if (!chars.length) return;
+    const duration = 420;
+    if (typeof requestAnimationFrame !== 'function') {
+      const charStep = Math.floor(duration / chars.length);
+      chars.forEach((_, idx) => {
+        bootTimers.push(setTimeout(() => {
+          if (!bootActive || !promptLine) return;
+          promptLine.textContent = chars.slice(0, idx + 1).join('');
+        }, idx * charStep));
+      });
+      return;
+    }
+    const startedAt = performance.now();
+    let shown = 1;
+    promptLine.textContent = chars[0];
+    const step = now => {
+      if (!bootActive) { bootRafId = 0; return; }
+      const ts = typeof now === 'number' ? now : performance.now();
+      const elapsed = Math.max(0, ts - startedAt);
+      const target = Math.min(chars.length, Math.max(1, Math.floor((elapsed / duration) * chars.length) + 1));
+      if (target !== shown) {
+        shown = target;
+        promptLine.textContent = chars.slice(0, shown).join('');
+      }
+      if (shown < chars.length) bootRafId = requestAnimationFrame(step);
+      else bootRafId = 0;
+    };
+    bootRafId = requestAnimationFrame(step);
+  }
+
   function startBoot(opts = {}) {
     const allowed = opts.manual ? canAnimateMotion() : canAnimateBoot();
     if (!bootWrap || !bootLog || !allowed) {
@@ -189,15 +227,8 @@
     bootWrap.hidden = false;
     bindBootSkipListeners();
 
-    // Skriv prompten tegn for tegn over 450ms
-    const chars = Array.from(BOOT_PROMPT);
-    const charStep = Math.floor(420 / chars.length);
-    chars.forEach((_, idx) => {
-      bootTimers.push(setTimeout(() => {
-        if (!bootActive || !promptLine) return;
-        promptLine.textContent = chars.slice(0, idx + 1).join('');
-      }, idx * charStep));
-    });
+    // Skriv prompten jævnt tegn for tegn over ~420ms via rAF
+    typeBootPrompt(promptLine);
 
     let t1 = null, t2 = null, t3 = null;
     bootTimers.push(setTimeout(() => {
@@ -706,7 +737,13 @@
     if (active) request();
   }
 
-  const request = () => { if (!motionDisabled && !queued) { queued = true; requestAnimationFrame(frame); } };
+  const request = () => {
+    if (!motionDisabled && !queued) {
+      queued = true;
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(frame);
+      else setTimeout(() => frame(performance.now()), 16);
+    }
+  };
 
   if ('IntersectionObserver' in window) {
     io = new IntersectionObserver(entries => {

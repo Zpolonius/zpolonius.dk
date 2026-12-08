@@ -273,7 +273,14 @@ html { scroll-snap-type: none; }
   .vibe-booting #s-stats .v-odos,
   .vibe-booting #s-stats .v-heat-head,
   .vibe-booting #s-stats .v-heat,
-  .vibe-booting #s-stats .v-months { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .vibe-booting #s-stats .v-months { opacity: 1 !important; transform: none !important; transition: none !important; transition-delay: 0s !important; }
+  .v-boot-backdrop,
+  .v-boot-shell,
+  .v-boot-say,
+  .v-boot-tool,
+  .v-boot-tool::before,
+  .v-boot-done,
+  .v-agent-badge { animation: none !important; transition: none !important; }
   .v-boot { display: none !important; }
 }
 
@@ -290,7 +297,7 @@ html { scroll-snap-type: none; }
   opacity: 0;
   transform: translateY(8px);
   will-change: transform, opacity;
-  transition: opacity 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .vibe-booting.vibe-boot-1 #s-build .v-kicker,
 .vibe-booting.vibe-boot-1 #vibeTitle,
@@ -298,9 +305,13 @@ html { scroll-snap-type: none; }
   opacity: 1;
   transform: none;
 }
+.vibe-booting.vibe-boot-1 #s-build .v-kicker { transition-delay: 0ms; }
+.vibe-booting.vibe-boot-1 #vibeTitle { transition-delay: 70ms; }
+.vibe-booting.vibe-boot-1 #s-build .v-lead { transition-delay: 140ms; }
 .vibe-booting.vibe-boot-2 #s-stats .v-odos {
   opacity: 1;
   transform: none;
+  transition-delay: 0ms;
 }
 .vibe-booting.vibe-boot-3 #s-build .v-term,
 .vibe-booting.vibe-boot-3 #s-build .v-browser,
@@ -309,6 +320,28 @@ html { scroll-snap-type: none; }
 .vibe-booting.vibe-boot-3 #s-stats .v-months {
   opacity: 1;
   transform: none;
+}
+.vibe-booting.vibe-boot-3 #s-build .v-term { transition-delay: 0ms; }
+.vibe-booting.vibe-boot-3 #s-build .v-browser { transition-delay: 90ms; }
+.vibe-booting.vibe-boot-3 #s-stats .v-heat-head { transition-delay: 120ms; }
+.vibe-booting.vibe-boot-3 #s-stats .v-heat { transition-delay: 180ms; }
+.vibe-booting.vibe-boot-3 #s-stats .v-months { transition-delay: 240ms; }
+
+@keyframes v-boot-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes v-boot-shell-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes v-boot-line-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes v-agent-badge-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
 }
 
 .v-boot {
@@ -326,7 +359,10 @@ html { scroll-snap-type: none; }
   background: rgba(0, 0, 0, 0.48);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  transition: opacity 0.35s ease;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v-boot:not(.is-leaving) .v-boot-backdrop {
+  animation: v-boot-backdrop-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 :root[data-theme="light"] .v-boot-backdrop {
   background: rgba(245, 244, 240, 0.62);
@@ -345,7 +381,10 @@ html { scroll-snap-type: none; }
   flex-direction: column;
   gap: 10px;
   will-change: transform, opacity;
-  transition: transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.32s ease;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v-boot:not(.is-leaving) .v-boot-shell {
+  animation: v-boot-shell-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .v-boot.is-leaving .v-boot-backdrop { opacity: 0; }
 .v-boot.is-leaving .v-boot-shell {
@@ -382,6 +421,12 @@ html { scroll-snap-type: none; }
 }
 .v-boot-prompt { color: var(--green); font-weight: 600; }
 .v-boot-say { color: var(--text); }
+.v-boot-say,
+.v-boot-tool,
+.v-boot-done {
+  will-change: transform, opacity;
+  animation: v-boot-line-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
 .v-boot-tool {
   display: flex;
   align-items: center;
@@ -393,6 +438,7 @@ html { scroll-snap-type: none; }
   content: "●";
   font-size: 10px;
   color: var(--blue);
+  transition: color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .v-boot-tool.is-done::before {
   content: "✓";
@@ -446,7 +492,8 @@ html { scroll-snap-type: none; }
   cursor: pointer;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
   will-change: transform, opacity;
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease, border-color 0.2s;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, border-color 0.2s;
+  animation: v-agent-badge-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .v-agent-badge[hidden] { display: none; }
 .v-agent-badge:hover { border-color: var(--blue); transform: translateY(-2px); }
