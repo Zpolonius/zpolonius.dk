@@ -137,15 +137,20 @@ const pages = [];
 for (const f of fs.readdirSync(root)) {
   if (/\.(php|html)$/.test(f) && f !== 'admin.html') pages.push(f);
 }
+const STYLE_VERSION = '1.5.5';
+const MAIN_VERSION = '1.5.7';
 let bad = [];
 for (const f of pages) {
   const src = rd(f);
   const s = src.match(/css\/style\.css\?v=([\d.]+)/g), m = src.match(/js\/main\.js\?v=([\d.]+)/g);
-  if (s && !s.every(x => x.endsWith('=1.5.5'))) bad.push(f + ' style.css');
-  if (m && !m.every(x => x.endsWith('=1.5.6'))) bad.push(f + ' main.js');
+  if (s && !s.every(x => x.endsWith('=' + STYLE_VERSION))) bad.push(f + ' style.css');
+  if (m && !m.every(x => x.endsWith('=' + MAIN_VERSION))) bad.push(f + ' main.js');
 }
-check(bad.length === 0, 'style.css er 1.5.5 og main.js er 1.5.6 på alle sider' + (bad.length ? ' — forkert: ' + bad.join(', ') : ''));
-check(pages.some(f => /style\.css\?v=1\.5\.5/.test(rd(f))) && /main\.js\?v=1\.5\.6/.test(vibe), 'versionerne er faktisk bumpet (ikke bare fraværende)');
+check(bad.length === 0, `style.css er ${STYLE_VERSION} og main.js er ${MAIN_VERSION} på alle sider` + (bad.length ? ' — forkert: ' + bad.join(', ') : ''));
+check(
+  pages.some(f => rd(f).includes(`css/style.css?v=${STYLE_VERSION}`)) && vibe.includes(`js/main.js?v=${MAIN_VERSION}`),
+  'versionerne er faktisk bumpet (ikke bare fraværende)'
+);
 
 console.log(fails ? `\n${fails} fejl` : '\nAlle tests bestået');
 process.exit(fails ? 1 : 0);

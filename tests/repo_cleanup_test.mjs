@@ -21,10 +21,11 @@ function check(cond, msg) {
 
 check(!fs.existsSync(path.join(root, 'api', 'db-test.php')), 'api/db-test.php er fjernet');
 
+const EXPECTED_DATA_FILES = ['.htaccess', 'content.json', 'wrapped-2026.json'].sort();
 const dataFiles = fs.readdirSync(path.join(root, 'data')).sort();
 check(
-  JSON.stringify(dataFiles) === JSON.stringify(['.htaccess', 'content.json']),
-  `data/ indeholder kun .htaccess og content.json (${dataFiles.join(', ')})`
+  JSON.stringify(dataFiles) === JSON.stringify(EXPECTED_DATA_FILES),
+  `data/ indeholder kun ${EXPECTED_DATA_FILES.join(', ')} (${dataFiles.join(', ')})`
 );
 
 const gitignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
