@@ -115,13 +115,6 @@
     ["Prompts til Tirsdag 2.0", "2.088"]
   ],
 
-  "band": [
-    { "value": "1.014", "label": "commits i 13 repos", "hero": false },
-    { "value": "98 %", "label": "skrevet af en AI-agent", "hero": true },
-    { "value": "259.806", "label": "linjer kode tilføjet", "hero": false },
-    { "value": "11", "label": "egne skills bygget", "hero": false }
-  ],
-
   "table": [
     ["Commits i 13 repos", "1.014", "Flest i januar (172) og november (175). Juni: 13."],
     ["Skrevet af en AI-agent", "ca. 98 %", "Agenten har signeret 261; 733 har jeg committet for den."],

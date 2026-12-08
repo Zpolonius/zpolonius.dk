@@ -168,7 +168,7 @@
 .w-rows .r i {
   height: 20px; border-radius: var(--radius-sm);
   background: var(--hl); opacity: 0.3; display: block;
-  transform: scaleX(0); transform-origin: left;
+  transform-origin: left;
 }
 .w-rows .r.hi i { opacity: 1; }
 .w-rows .r span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
@@ -177,7 +177,6 @@
 .w-clock { position: absolute; inset: 0; }
 .w-clock svg { width: 100%; height: 100%; }
 .w-clock text { font: 600 13px var(--font); fill: var(--fg); }
-.w-clock path { transform: scale(0); }
 
 /* ---- SKILL-MÆRKER ---- */
 .w-stamps { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -270,7 +269,10 @@
 .w-motion .w-months div em { opacity: 0; transition: opacity 0.4s 0.9s; }
 .w-motion .w-card.on .w-months div em { opacity: 1; }
 
-.w-motion .w-rows .r i { transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Udgangspunktet hører hjemme her, ikke i grundreglen: uden .w-motion
+   bliver der aldrig sat transform: none, og så ville søjlerne stå
+   skaleret til nul for altid hos alle med reduceret bevægelse. */
+.w-motion .w-rows .r i { transform: scaleX(0); transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .w-motion .w-card.on .w-rows .r i { transform: none; }
 
 .w-motion .w-stamps span { transform: scale(0.5) rotate(-6deg); opacity: 0; transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.3s; }
@@ -279,7 +281,7 @@
 .w-motion .w-weeks i { transform: scaleY(0.2); transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .w-motion .w-card.on .w-weeks i { transform: none; }
 
-.w-motion .w-clock path { transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.w-motion .w-clock path { transform: scale(0); transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1); }
 .w-motion .w-card.on .w-clock path { transform: none; }
 
 .w-motion .w-order { transition: opacity 0.5s, transform 0.8s cubic-bezier(0.3, 1.4, 0.5, 1); }

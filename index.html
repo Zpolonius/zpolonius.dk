@@ -747,7 +747,9 @@
       font-weight: 600;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--text-ghost);
+      /* --text-ghost er rgba(0,0,0,0.30) i lyst tema og falder under
+         WCAG AA. --text-faint er det, .section-title selv bruger. */
+      color: var(--text-faint);
       line-height: 1.4;
     }
     .wrapped-teaser-cta {
@@ -941,7 +943,10 @@
   </section>
 
   <!-- AI WRAPPED — beviset under Vibe-kode-påstanden. Sæsonbetonet: dec-jan.
-       Derefter ned til én linje i /vibe-hero'en, så forsiden ikke bliver et arkiv. -->
+       Derefter ned til én linje i /vibe-hero'en, så forsiden ikke bliver et arkiv.
+       Tallene står med vilje i markuppen og ikke i data/wrapped-2026.json:
+       index.html er statisk, så kun hardkodede tal når med i HTML-kilden.
+       Rettes tallene, skal de rettes begge steder. -->
   <section class="wrapped-teaser" aria-labelledby="wrappedTeaserTitle" data-reveal>
     <div class="section-header">
       <h2 class="section-title" id="wrappedTeaserTitle">AI Wrapped 2026</h2>
