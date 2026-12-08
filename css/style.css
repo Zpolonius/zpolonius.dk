@@ -128,11 +128,25 @@ body {
 /* Hovedindholdet får fokus programmatisk — ingen ramme om hele siden */
 #main-content:focus { outline: none; }
 
+/* Global tastatur-fokusramme (WCAG 2.4.7 / 2.4.11) */
+a:focus-visible,
+button:focus-visible,
+.input:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible,
+[role="button"]:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
 /* ---- AI BUTTON ---- */
 .btn-ai {
   background: linear-gradient(135deg, #418FFF, #9b51e0);
-  color: white; border: none; padding: 6px 16px; font-size: 10px; font-weight: 600;
-  border-radius: 100px !important; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  color: white; border: none; padding: 6px 16px; min-height: 44px; font-size: 10px; font-weight: 600;
+  border-radius: 100px !important; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   transition: all 0.2s; box-shadow: 0 4px 12px rgba(65, 143, 255, 0.2);
   font-family: 'Inter', sans-serif;
 }
@@ -176,7 +190,7 @@ p, li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 40px;
+  padding: 13px 40px;
   border-bottom: 0.5px solid var(--border);
   position: sticky;
   top: 0;
@@ -253,8 +267,10 @@ p, li {
   background: transparent;
   border: 0.5px solid var(--border-control);
   color: var(--text-muted);
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
@@ -271,6 +287,10 @@ p, li {
   color: #fff;
   border: none;
   padding: 8px 18px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 13px;
   font-weight: 500;
   border-radius: var(--radius-pill);
@@ -430,7 +450,7 @@ p, li {
 .modal-label { font-size: var(--fs-label); letter-spacing: 0.15em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
 .modal-title { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; color: var(--text); line-height: 1.1; }
 .modal-sub { font-size: 13px; color: var(--text-faint); margin-top: 6px; line-height: 1.5; }
-.modal-close { background: transparent; border: 0.5px solid var(--border-control); color: var(--text-muted); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-left: 16px; transition: all 0.2s; border-radius: 50%; }
+.modal-close { background: transparent; border: 0.5px solid var(--border-control); color: var(--text-muted); width: 44px; height: 44px; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-left: 16px; transition: all 0.2s; border-radius: 50%; }
 .modal-close:hover { border-color: var(--text-muted); color: var(--text); }
 .modal-progress { height: 1px; background: var(--border); margin: 20px 32px 0; }
 .modal-progress-bar { height: 100%; background: var(--blue); width: 0%; transition: width 0.4s ease; }
@@ -440,16 +460,17 @@ p, li {
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
 .field-label { display: block; font-size: var(--fs-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 7px; transition: color 0.2s; }
 .field:focus-within .field-label { color: var(--blue); }
-.input { width: 100%; background: var(--bg-deep); border: 0.5px solid var(--border-control); color: var(--text); font-size: 13px; font-family: var(--font); padding: 11px 14px; outline: none; transition: border-color 0.2s, background 0.2s; -webkit-appearance: none; border-radius: var(--radius-md); }
+.input { width: 100%; background: var(--bg-deep); border: 0.5px solid var(--border-control); color: var(--text); font-size: 13px; font-family: var(--font); padding: 11px 14px; transition: border-color 0.2s, background 0.2s; -webkit-appearance: none; border-radius: var(--radius-md); }
 .input::placeholder { color: var(--text-ghost); }
 .input:focus { border-color: var(--blue); background: var(--bg-card); }
+.input:focus:not(:focus-visible) { outline: none; }
 .input.valid { border-color: var(--green); }
 .input.error { border-color: var(--error); }
 .field-error { color: var(--error); font-size: 12px; line-height: 1.4; }
 .field-error:not(:empty) { margin-top: 6px; }
 textarea.input { resize: none; height: 100px; line-height: 1.6; }
 .pills { display: flex; gap: 8px; flex-wrap: wrap; }
-.pill { font-size: 11px; letter-spacing: 0.04em; padding: 8px 18px; border: 0.5px solid var(--border-control); color: var(--text-faint); transition: all 0.2s; background: transparent; border-radius: 100px; }
+.pill { font-size: 11px; letter-spacing: 0.04em; padding: 8px 18px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0.5px solid var(--border-control); color: var(--text-faint); transition: all 0.2s; background: transparent; border-radius: 100px; }
 .pill:hover { border-color: var(--text-muted); color: var(--text-muted); }
 .pill.selected { border-color: var(--border-blue); color: var(--blue); background: rgba(65,143,255,0.06); }
 .modal-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
@@ -527,10 +548,17 @@ textarea.input { resize: none; height: 100px; line-height: 1.6; }
   background: transparent;
   border: 0.5px solid var(--border-control);
   color: var(--text-muted);
-  width: 34px; height: 34px;
+  width: 44px; height: 44px;
+  min-width: 44px; min-height: 44px;
   align-items: center; justify-content: center;
   font-size: 16px; cursor: pointer;
   flex-shrink: 0;
+}
+
+/* Anbefaling-karruselens pileknapper (mindst 44×44 px trykflade) */
+.rec-nav-arrow {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 /* BENTO GRID (Unified Design) */
@@ -648,7 +676,7 @@ textarea.input { resize: none; height: 100px; line-height: 1.6; }
   }
   body { font-size: 16px; }
   /* NAV */
-  .nav { padding: 14px 20px; }
+  .nav { padding: 9px 20px; }
   .nav-links {
     display: none;
     position: fixed;
