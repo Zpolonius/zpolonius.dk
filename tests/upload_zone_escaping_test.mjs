@@ -28,10 +28,10 @@ function check(cond, msg) {
 
 // Klip en top-level funktion ud af admin.html (fra "function navn(" til næste top-level "function ").
 function extractFn(name) {
-  const start = admin.search(new RegExp('^\\s*function ' + name + '\\(', 'm'));
+  const start = admin.search(new RegExp('^[ \\t]*function ' + name + '\\(', 'm'));
   if (start < 0) return '';
   const rest = admin.slice(start + 1);
-  const next = rest.search(/\n\s*function [A-Za-z0-9_]+\(/);
+  const next = rest.search(/\r?\n[ \t]*function [A-Za-z0-9_]+\(/);
   return next < 0 ? admin.slice(start) : admin.slice(start, start + 1 + next);
 }
 
