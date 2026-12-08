@@ -517,7 +517,7 @@ function initSharedLayout() {
    Klasserne sættes på <body>, og selve skjulningen ligger i style.css. */
 const PAGE_HERO_CTA = '.hero-btn-primary, .about-hero-btn-p, .vibe-cta';
 const INLINE_CTAS = '.nav-btn, .hero-btn-primary, .about-hero-btn-p, ' +
-  '.cta-bar-central .btn-primary, .detail-cta .btn-primary, .origami-note, .vibe-cta';
+  '.cta-bar-central .btn-primary, .detail-cta .btn-primary, .vibe-cta';
 
 function initCtaVisibility() {
   if (!('IntersectionObserver' in window)) return; // gammel browser: alle knapper som før
