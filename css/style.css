@@ -12,6 +12,7 @@
   --bg-nav:       rgba(19,19,19,0.95);
   --border:       rgba(255,255,255,0.08);
   --border-md:    rgba(255,255,255,0.12);
+  --border-control: rgba(255,255,255,0.35); /* >= 3,16:1 på --bg/--bg-deep (WCAG AA kontroller) */
   --border-blue:  rgba(65,143,255,0.35);
   --border-green: rgba(65,164,71,0.35);
   --text:         #e8e8e8;
@@ -58,12 +59,13 @@
   --bg-nav:       rgba(245,244,240,0.95);
   --border:       rgba(0,0,0,0.12);
   --border-md:    rgba(0,0,0,0.18);
+  --border-control: rgba(0,0,0,0.45); /* >= 3,25:1 på --bg/--bg-deep (WCAG AA kontroller) */
   --border-blue:  rgba(28,100,220,0.4);
   --border-green: rgba(40,130,50,0.4);
   --text:         #1a1a1a;
   --text-muted:   rgba(0,0,0,0.75);
   --text-faint:   rgba(0,0,0,0.60);
-  --text-ghost:   rgba(0,0,0,0.30);
+  --text-ghost:   rgba(0,0,0,0.58); /* >= 5,05:1 på --bg/--bg-deep (WCAG AA) */
   --blue:         #1550c0;
   --blue-solid:       #1550c0; /* hvid tekst: 7,14:1 */
   --blue-solid-hover: #1d4ed8; /* hvid tekst: 6,70:1 */
@@ -87,12 +89,13 @@
     --bg-nav:       rgba(245,244,240,0.95);
     --border:       rgba(0,0,0,0.12);
     --border-md:    rgba(0,0,0,0.18);
+    --border-control: rgba(0,0,0,0.45);
     --border-blue:  rgba(28,100,220,0.4);
     --border-green: rgba(40,130,50,0.4);
     --text:         #1a1a1a;
     --text-muted:   rgba(0,0,0,0.75);
     --text-faint:   rgba(0,0,0,0.60);
-    --text-ghost:   rgba(0,0,0,0.30);
+    --text-ghost:   rgba(0,0,0,0.58);
     --blue:         #1550c0;
     --blue-solid:       #1550c0;
     --blue-solid-hover: #1d4ed8;
@@ -269,7 +272,7 @@ p, li {
 /* ---- THEME SWITCH ---- */
 .theme-switch {
   background: transparent;
-  border: 0.5px solid var(--border-md);
+  border: 0.5px solid var(--border-control);
   color: var(--text-muted);
   width: 34px;
   height: 34px;
@@ -312,7 +315,7 @@ p, li {
 /* ---- SECTION FOOTER ---- */
 .section-footer { display: flex; justify-content: center; padding: 16px 40px; border-top: 0.5px solid var(--border); border-bottom: 0.5px solid var(--border); }
 .btn-outline {
-  background: transparent; color: var(--text-muted); border: 0.5px solid var(--border-md);
+  background: transparent; color: var(--text-muted); border: 0.5px solid var(--border-control);
   padding: 10px 32px; font-size: 12px; font-weight: 500; letter-spacing: 0.06em;
   text-transform: uppercase; transition: all 0.2s; display: inline-block; text-align: center;
 }
@@ -400,7 +403,7 @@ p, li {
 .btn-outline {
   display: inline-block;
   padding: 10px 24px;
-  border: 0.5px solid var(--border-md);
+  border: 0.5px solid var(--border-control);
   color: var(--text-muted);
   border-radius: var(--radius-pill) !important;
   font-size: 13px;
@@ -448,7 +451,7 @@ p, li {
 .modal-label { font-size: var(--fs-label); letter-spacing: 0.15em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
 .modal-title { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; color: var(--text); line-height: 1.1; }
 .modal-sub { font-size: 13px; color: var(--text-faint); margin-top: 6px; line-height: 1.5; }
-.modal-close { background: transparent; border: 0.5px solid var(--border-md); color: var(--text-muted); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-left: 16px; transition: all 0.2s; border-radius: 50%; }
+.modal-close { background: transparent; border: 0.5px solid var(--border-control); color: var(--text-muted); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-left: 16px; transition: all 0.2s; border-radius: 50%; }
 .modal-close:hover { border-color: var(--text-muted); color: var(--text); }
 .modal-progress { height: 1px; background: var(--border); margin: 20px 32px 0; }
 .modal-progress-bar { height: 100%; background: var(--blue); width: 0%; transition: width 0.4s ease; }
@@ -458,7 +461,7 @@ p, li {
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
 .field-label { display: block; font-size: var(--fs-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 7px; transition: color 0.2s; }
 .field:focus-within .field-label { color: var(--blue); }
-.input { width: 100%; background: var(--bg-deep); border: 0.5px solid var(--border); color: var(--text); font-size: 13px; font-family: var(--font); padding: 11px 14px; outline: none; transition: border-color 0.2s, background 0.2s; -webkit-appearance: none; border-radius: var(--radius-md); }
+.input { width: 100%; background: var(--bg-deep); border: 0.5px solid var(--border-control); color: var(--text); font-size: 13px; font-family: var(--font); padding: 11px 14px; outline: none; transition: border-color 0.2s, background 0.2s; -webkit-appearance: none; border-radius: var(--radius-md); }
 .input::placeholder { color: var(--text-ghost); }
 .input:focus { border-color: var(--blue); background: var(--bg-card); }
 .input.valid { border-color: var(--green); }
@@ -467,8 +470,8 @@ p, li {
 .field-error:not(:empty) { margin-top: 6px; }
 textarea.input { resize: none; height: 100px; line-height: 1.6; }
 .pills { display: flex; gap: 8px; flex-wrap: wrap; }
-.pill { font-size: 11px; letter-spacing: 0.04em; padding: 8px 18px; border: 0.5px solid var(--border); color: var(--text-faint); transition: all 0.2s; background: transparent; border-radius: 100px; }
-.pill:hover { border-color: var(--border-md); color: var(--text-muted); }
+.pill { font-size: 11px; letter-spacing: 0.04em; padding: 8px 18px; border: 0.5px solid var(--border-control); color: var(--text-faint); transition: all 0.2s; background: transparent; border-radius: 100px; }
+.pill:hover { border-color: var(--text-muted); color: var(--text-muted); }
 .pill.selected { border-color: var(--border-blue); color: var(--blue); background: rgba(65,143,255,0.06); }
 .modal-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
 .modal-contact-info { display: flex; flex-direction: column; gap: 3px; }
@@ -543,7 +546,7 @@ textarea.input { resize: none; height: 100px; line-height: 1.6; }
 .nav-hamburger {
   display: none;
   background: transparent;
-  border: 0.5px solid var(--border-md);
+  border: 0.5px solid var(--border-control);
   color: var(--text-muted);
   width: 34px; height: 34px;
   align-items: center; justify-content: center;
@@ -1176,7 +1179,7 @@ textarea.input { resize: none; height: 100px; line-height: 1.6; }
 .btn-cookie-decline { 
   background: transparent; 
   color: var(--text-faint); 
-  border: 1px solid var(--border); 
+  border: 1px solid var(--border-control); 
   padding: 10px 20px; 
   font-size: 13px; 
   border-radius: var(--radius-pill);
