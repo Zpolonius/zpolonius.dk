@@ -5,8 +5,8 @@ Mål: få den på sitet uden at den føles som en fremmed fil, der er uploadet v
 
 ## Status
 
-**Fase 1 er bygget**, med variant A på forsiden: `ai-wrapped.php`, `css/wrapped.css`,
-`js/wrapped.js`, `data/wrapped-2026.json`, talstriben i `index.html`, og nav + sitemap + llms.txt.
+**Fase 1 er bygget og merget** ([PR #62](https://github.com/Zpolonius/zpolonius.dk/pull/62) + testopdatering i [PR #64](https://github.com/Zpolonius/zpolonius.dk/pull/64)), med variant A på forsiden: `ai-wrapped.php`, `css/wrapped.css`,
+`js/wrapped.js`, `data/wrapped-2026.json`, talstriben i `index.html`, og nav + sitemap + `llms.txt`.
 
 Afprøvet i browseren i lyst og mørkt tema, på desktop og mobil, via en statisk kopi af siden
 (maskinen har ingen PHP, så `ai-wrapped.php` er ikke kørt — kun CSS, JS og markup er set live).

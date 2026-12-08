@@ -10,7 +10,7 @@ This is a personal portfolio and professional resume website for **Zacharias Pol
 - **Database:** `data/content.json` (Flat-file storage).
 
 ### Architecture
-1.  **Data-Driven UI:** Almost all content (hero text, bento boxes, projects, CV entries, recommendations) is fetched dynamically from `content.json` using the Fetch API with cache-busting timestamps.
+1.  **Data-Driven UI:** Almost all content (hero text, bento boxes, projects, CV entries, recommendations) is fetched dynamically from `api/content.php` (which filters out hidden items with `visible: false` from `data/content.json`) using the Fetch API with cache-busting timestamps.
 2.  **Admin Panel:** `admin.html` provides a comprehensive UI for managing the portfolio without touching code. It supports "Draft" modes, SEO alt-text management, and media uploads.
 3.  **Secure API:** The `api/` directory handles sensitive operations.
     - `auth.php`: Shared session validation helper.
@@ -20,12 +20,14 @@ This is a personal portfolio and professional resume website for **Zacharias Pol
     - `upload.php`: Secure file handling for images and PDF documents.
 
 ## Directory Structure
-- `/` : Public HTML pages.
+- `/` : Public HTML and PHP pages (`index.html`, `about.php`, `projects.php`, `cv.php`, `insights.php`, `recommendations.php`, `detail.php`, `vibe.php`, `ai-wrapped.php`, `contact.html`, `vacation-reply.html`, etc.).
 - `/api` : PHP backend endpoints and `config.php` (ignored in git).
 - `/assets` : Uploaded media (projects, photos, covers, docs).
-- `/css` : Stylesheets, primarily `style.css`.
-- `/data` : `content.json` database and `.htaccess` protection.
-- `/js` : Frontend logic, primarily `main.js`.
+- `/css` : Stylesheets (`style.css`, `card-hand.css`, `vibe.css`, `wrapped.css`).
+- `/data` : `content.json` and `wrapped-2026.json`, protected from direct HTTP access via `.htaccess`.
+- `/js` : Frontend logic (`main.js`, `card-hand.js`, `spor.js`, `vibe.js`, `wrapped.js`).
+- `/scripts` : Local CLI utilities (e.g. `generate-hash.php`).
+- `/tests` : Automated Node.js (`.mjs`) and PHP (`.php`) test suites.
 
 ## Development Conventions
 
@@ -42,7 +44,7 @@ This is a personal portfolio and professional resume website for **Zacharias Pol
 
 ### API & Data Handling
 - **Credentials:** Always use `credentials: 'same-origin'` in fetch calls to protected API endpoints.
-- **Cache-Busting:** When fetching `content.json` in the frontend, append `?t=' + Date.now()` to ensure real-time updates.
+- **Cache-Busting:** When fetching public content from `api/content.php` in the frontend, append `?t=' + Date.now()` to ensure real-time updates.
 - **Safe Slugs:** Use the `slug(str)` helper for generating IDs from titles.
 - **Atomic Saves:** The admin panel sends the entire state back to `api/save.php`. Ensure the local `data` object is fully synchronized before calling `saveAll()`.
 

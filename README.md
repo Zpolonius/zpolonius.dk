@@ -6,7 +6,7 @@
 
 A high-performance, custom-built portfolio engine and lightweight CMS designed for **Zacharias Polonius**. This project showcases a decoupled architecture combining the simplicity of a flat-file database with the power of a modern, "kinetic" user interface.
 
-[Live Demo](https://zpolonius.dk) · [Report Bug](https://github.com/zpolonius/zpoloniusdk/issues) · [Request Feature](https://github.com/zpolonius/zpoloniusdk/issues)
+[Live Demo](https://zpolonius.dk) · [Report Bug](https://github.com/Zpolonius/zpolonius.dk/issues) · [Request Feature](https://github.com/Zpolonius/zpolonius.dk/issues)
 
 ---
 
@@ -42,9 +42,9 @@ A high-performance, custom-built portfolio engine and lightweight CMS designed f
 
 The project is split into three main layers:
 
-1.  **Presentation Layer:** Dynamic pages (`index.html`, `projects.html`, `cv.html`) that fetch and render content in real-time.
-2.  **Management Layer:** A full-featured Admin UI for content creation, SEO management (Alt-text), and media management.
-3.  **Data API:** Secure PHP endpoints (`/api`) that handle all CRUD operations on the JSON database.
+1.  **Presentation Layer:** Dynamic HTML and PHP pages (`index.html`, `projects.php`, `cv.php`, `about.php`, `insights.php`, `recommendations.php`, `vibe.php`, `ai-wrapped.php`, `contact.html`) that fetch filtered content from `api/content.php` and render in real-time.
+2.  **Management Layer:** A full-featured Admin UI (`admin.html`) for content creation, SEO management (Alt-text), and media management.
+3.  **Data API:** Secure PHP endpoints (`/api`) that handle public content delivery, CRUD operations on the JSON database, GitHub stats, AI utilities, and analytics.
 
 ---
 
@@ -57,16 +57,17 @@ The project is split into three main layers:
 ### Installation
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/zpolonius/zpoloniusdk.git
+   git clone https://github.com/Zpolonius/zpolonius.dk.git
    ```
 2. **Setup the Backend:**
    - Copy `api/config.example.php` to `api/config.php`.
-   - Set your secure admin password/credentials in `api/config.php`.
+   - Generate a password hash locally with `php scripts/generate-hash.php` and set `ADMIN_PASSWORD_HASH` and credentials in `api/config.php`.
 3. **Permissions:**
    - Ensure the `data/` and `assets/` folders are writable by the web server.
 4. **Deploy:**
-   - Move the files to your server's root directory.
-   - Ensure `.htaccess` is enabled to protect the `data/` folder.
+   - Follow [DEPLOY_SIMPLY.md](DEPLOY_SIMPLY.md) to upload files to your Apache server and ensure `.htaccess` is enabled to protect the `data/` and `api/` folders.
+
+See [docs/releases/](docs/releases/) for release notes and [CLAUDE.md](CLAUDE.md) for architecture and test commands.
 
 ---
 
