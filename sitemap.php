@@ -22,6 +22,7 @@ $staticPages = [
     "cv" => 0.8,
     "recommendations" => 0.7,
     "vibe" => 0.7,
+    "ai-wrapped" => 0.7,
     "contact" => 0.6
 ];
 

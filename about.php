@@ -341,7 +341,7 @@ foreach ($faqs as $f) {
   
   <script src="js/card-hand.js?v=1.0.1"></script>
   
-  <script src="js/main.js?v=1.5.6"></script>
+  <script src="js/main.js?v=1.5.7"></script>
   <script>
     function esc(str) {
       if (!str) return '';
