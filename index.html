@@ -774,6 +774,23 @@
     .vibe-teaser-sha { color: #60a5fa; flex-shrink: 0; }
     .vibe-teaser-msg { color: rgba(255, 255, 255, 0.88); min-width: 0; overflow-wrap: anywhere; }
     .vibe-teaser-total { color: #4ade80; margin-top: 6px; font-weight: 600; }
+    .vibe-teaser-typing::after {
+      content: '';
+      display: inline-block;
+      width: 0.48em;
+      height: 0.95em;
+      margin-left: 2px;
+      vertical-align: -0.14em;
+      background: #60a5fa;
+      animation: vibeTeaserBlink 0.75s steps(1, end) infinite;
+    }
+    @keyframes vibeTeaserBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vibe-teaser-typing::after { animation: none; display: none; }
+    }
     @media (max-width: 860px) {
       .vibe-teaser-body {
         grid-template-columns: minmax(0, 1fr);
@@ -1218,6 +1235,145 @@
       // så observeren måler korrekte positioner (ikke tomme grids).
       if (window.initScrollReveal) window.initScrollReveal();
     });
+
+    function initVibeTeaserTypewriter() {
+      const term = document.querySelector('.vibe-teaser-term');
+      if (!term) return;
+
+      const mq = typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+      if (mq && mq.matches) return;
+
+      const bar = term.querySelector('.vibe-teaser-term-bar');
+      const cmdSpan = term.querySelector('.vibe-teaser-term-bar span');
+      const termBody = term.querySelector('.vibe-teaser-term-body');
+      const totalEl = term.querySelector('.vibe-teaser-total');
+      const commits = Array.from(term.querySelectorAll('.vibe-teaser-commit')).map(row => {
+        const shaEl = row.querySelector('.vibe-teaser-sha');
+        const msgEl = row.querySelector('.vibe-teaser-msg');
+        return {
+          row,
+          shaEl,
+          msgEl,
+          sha: shaEl ? shaEl.textContent : '',
+          msg: msgEl ? msgEl.textContent : '',
+        };
+      });
+
+      const cmdText = cmdSpan ? cmdSpan.textContent : '';
+      const totalText = totalEl ? totalEl.textContent : '';
+      const lockedEls = [bar, termBody, totalEl, ...commits.map(c => c.row)].filter(Boolean);
+
+      // Lås målt højde før teksten ryddes, så terminalkortet aldrig hopper (0 CLS)
+      lockedEls.forEach(el => {
+        const h = typeof el.getBoundingClientRect === 'function'
+          ? el.getBoundingClientRect().height
+          : el.offsetHeight;
+        if (h > 0) el.style.minHeight = h + 'px';
+      });
+
+      if (cmdSpan) cmdSpan.textContent = '';
+      commits.forEach(c => {
+        if (c.shaEl) c.shaEl.textContent = '';
+        if (c.msgEl) c.msgEl.textContent = '';
+      });
+      if (totalEl) totalEl.textContent = '';
+
+      let timerId = null;
+      let io = null;
+      let started = false;
+      let finished = false;
+      let activeCursorEl = null;
+
+      function setCursor(el) {
+        if (activeCursorEl && activeCursorEl !== el) {
+          activeCursorEl.classList.remove('vibe-teaser-typing');
+        }
+        activeCursorEl = el || null;
+        if (activeCursorEl) activeCursorEl.classList.add('vibe-teaser-typing');
+      }
+
+      function finish() {
+        if (finished) return;
+        finished = true;
+        if (timerId !== null) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+        if (io && typeof io.disconnect === 'function') io.disconnect();
+        setCursor(null);
+        if (cmdSpan) cmdSpan.textContent = cmdText;
+        commits.forEach(c => {
+          if (c.shaEl) c.shaEl.textContent = c.sha;
+          if (c.msgEl) c.msgEl.textContent = c.msg;
+        });
+        if (totalEl) totalEl.textContent = totalText;
+        lockedEls.forEach(el => { el.style.minHeight = ''; });
+      }
+
+      if (mq && typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', e => {
+          if (e.matches) finish();
+        });
+      }
+
+      function typeText(el, text, charMs, onDone) {
+        if (!el || !text) { onDone(); return; }
+        let idx = 0;
+        setCursor(el);
+        function step() {
+          if (finished) return;
+          idx++;
+          el.textContent = text.slice(0, idx);
+          if (idx < text.length) {
+            timerId = setTimeout(step, charMs);
+          } else {
+            onDone();
+          }
+        }
+        timerId = setTimeout(step, charMs);
+      }
+
+      function typeCommit(i) {
+        if (finished) return;
+        if (i >= commits.length) {
+          typeText(totalEl, totalText, 16, finish);
+          return;
+        }
+        const c = commits[i];
+        if (c.shaEl) c.shaEl.textContent = c.sha;
+        timerId = setTimeout(() => {
+          typeText(c.msgEl, c.msg, 14, () => {
+            timerId = setTimeout(() => typeCommit(i + 1), 45);
+          });
+        }, 35);
+      }
+
+      function startTyping() {
+        if (started || finished) return;
+        started = true;
+        typeText(cmdSpan, cmdText, 24, () => {
+          timerId = setTimeout(() => typeCommit(0), 120);
+        });
+      }
+
+      if (!('IntersectionObserver' in window)) {
+        startTyping();
+        return;
+      }
+
+      io = new IntersectionObserver((entries, obs) => {
+        if (entries.some(e => e.isIntersecting)) {
+          obs.unobserve(term);
+          if (typeof obs.disconnect === 'function') obs.disconnect();
+          startTyping();
+        }
+      }, { threshold: 0.2 });
+      io.observe(term);
+    }
+
+    initVibeTeaserTypewriter();
 
 
 
