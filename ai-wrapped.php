@@ -278,6 +278,7 @@ foreach (is_array($W['method'] ?? null) ? $W['method'] : [] as $line) {
         <svg viewBox="0 0 16 16" id="wPlayIcon" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
       </button>
       <output id="wPos" aria-live="polite">1 / 14</output>
+      <span class="w-hint">Swipe for at skifte kort</span>
     </span>
     <button id="wNext" type="button" class="go">Næste</button>
   </nav>
@@ -312,6 +313,22 @@ foreach (is_array($W['method'] ?? null) ? $W['method'] : [] as $line) {
         <li><?= $h($line) ?></li>
 <?php endforeach; ?>
       </ol>
+    </div>
+  </section>
+
+  <!-- CTA: selve skillen. Opfordringen til at række ud kommer lige under,
+       fra sidens egen CTA-bar, som data-offer="ai" giver AI-vinklen. -->
+  <section aria-labelledby="wCtaTitle">
+    <div class="section-header">
+      <h2 class="section-title" id="wCtaTitle">Vil du selv i gang?</h2>
+    </div>
+    <div class="w-cta-wrap">
+      <p class="w-lead">Tallene her er ikke talt i hånden. De er samlet med en skill, jeg har bygget,
+        som læser mine egne repos og samtaler og skriver året sammen. Den er fri at bruge.</p>
+      <div class="w-intro-btns">
+        <a class="btn-outline" href="https://github.com/Zpolonius/ai-wrapped" target="_blank" rel="noopener"
+           data-track="wrapped-skill-github">Lav din egen AI Wrapped →</a>
+      </div>
     </div>
   </section>
 

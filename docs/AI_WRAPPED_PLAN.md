@@ -12,6 +12,13 @@ Afprøvet i browseren i lyst og mørkt tema, på desktop og mobil, via en statis
 (maskinen har ingen PHP, så `ai-wrapped.php` er ikke kørt — kun CSS, JS og markup er set live).
 Siden bør derfor åbnes én gang på en rigtig PHP-server, før den går i luften.
 
+**På telefon skifter man kort ved at swipe, ikke ved at trykke.** Sporet snapper allerede
+vandret (`scroll-snap-type: x mandatory`), så Tilbage/Næste er skjult under 760px og erstattet
+af linjen "Swipe for at skifte kort". Det løser samtidig, at sidens faste bundnavigation er
+71px høj og lå oven på netop de to knapper; scenen afsætter nu pladsen med
+`padding-bottom: var(--bottom-nav-h)`. Vandret swipe frem for lodret scroll, fordi siden selv
+scroller lodret ned til tabellen — at kapre den ville slå læsningen i stykker.
+
 **Udestår fra fase 2:** et rigtigt OG-billede. Siden peger indtil videre på
 `assets/cover.webp`, som er det eneste delebillede, der faktisk findes i repoet
 (`og-about.jpg`, `og-cv.jpg`, `og-projects.jpg`, `og-insights.jpg` og `og-contact.jpg` er

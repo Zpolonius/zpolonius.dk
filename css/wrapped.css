@@ -26,8 +26,8 @@
 .w-intro-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .w-intro-btns button { cursor: pointer; font-family: var(--font); }
 
-/* Tabellen og metoden ligger i sidens egen 40px-margen */
-.w-table-wrap, .w-method-wrap { padding: 24px 40px 40px; }
+/* Tabellen, metoden og CTA'en ligger i sidens egen 40px-margen */
+.w-table-wrap, .w-method-wrap, .w-cta-wrap { padding: 24px 40px 40px; }
 
 /* ---- STAGE ---- */
 .w-stage {
@@ -233,6 +233,7 @@
 .w-nav button:disabled { opacity: 0.35; cursor: default; }
 .w-nav button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .w-nav .mid { display: flex; align-items: center; gap: 10px; }
+.w-hint { display: none; } /* kun på telefon, hvor swipe er måden at skifte på */
 .w-nav output { font-size: 14px; opacity: 0.7; font-variant-numeric: tabular-nums; }
 .w-nav button.pp {
   min-height: 44px; width: 44px; padding: 0;
@@ -313,9 +314,22 @@
 
 @media (max-width: 760px) {
   .w-intro { padding: 40px 20px 28px; }
-  .w-table-wrap, .w-method-wrap { padding: 20px 20px 32px; }
-  .w-stage { height: min(82vh, 760px); margin: 24px auto 28px; padding: 0 14px; }
+  .w-table-wrap, .w-method-wrap, .w-cta-wrap { padding: 20px 20px 32px; }
+  /* Sidens faste bundnavigation er 71px høj (--bottom-nav-h sættes af
+     main.js). Uden pladsen her ville den dække afspillerens egen linje,
+     når man scroller scenen helt ned i bunden af skærmen. */
+  .w-stage {
+    height: min(82vh, 760px);
+    margin: 24px auto 28px;
+    padding: 0 14px var(--bottom-nav-h, 0px);
+  }
   .w-card { padding: 18px 18px 16px; }
+  /* På telefon skifter man kort ved at swipe, ikke ved at trykke.
+     Sporet snapper allerede vandret, så knapperne er overflødige —
+     og de to største kliksmål lå lige oven på bundnavigationen. */
+  #wPrev, #wNext { display: none; }
+  .w-nav { justify-content: center; padding-top: 10px; }
+  .w-hint { display: block; font-size: 13px; opacity: 0.6; }
   .w-table thead { display: none; }
   .w-table tr { display: grid; gap: 2px; padding: 13px 0; border-bottom: 0.5px solid var(--border); }
   .w-table td { border: 0; padding: 0; }
