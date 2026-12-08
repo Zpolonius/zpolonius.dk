@@ -710,6 +710,62 @@
     .cta-text strong { color: var(--text); font-weight: 500; }
 
     /* ---- VIBE TEASER (forside) ---- */
+    /* AI WRAPPED — talstribe. Egen silhuet: én lav række store tal med
+       hairline-skel, så den ikke gentager vibe-teaserens to-kolonne-form.
+       Ingen gradient på tal: den hører til .btn-ai, ikke til display-tal. */
+    .wrapped-teaser { border-bottom: 0.5px solid var(--border); }
+    .wrapped-teaser-band {
+      display: block;
+      margin: 0 40px 36px;
+      padding: 28px 32px;
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .wrapped-teaser-band:hover { border-color: var(--border-blue); transform: translateY(-2px); }
+    .wrapped-teaser-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .wrapped-teaser-num { padding: 0 22px; border-left: 0.5px solid var(--border); min-width: 0; }
+    .wrapped-teaser-num:first-child { border-left: 0; padding-left: 0; }
+    .wrapped-teaser-num strong {
+      display: block;
+      font-size: clamp(28px, 3.3vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    /* 98 % er et bevis-tal og får husets grønne, samme logik som
+       .vibe-teaser-total lige ovenfor. */
+    .wrapped-teaser-num.is-hero strong { color: var(--green); }
+    .wrapped-teaser-num span {
+      display: block;
+      margin-top: 8px;
+      font-size: var(--fs-label);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-ghost);
+      line-height: 1.4;
+    }
+    .wrapped-teaser-cta {
+      display: block;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 0.5px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--blue);
+    }
+    @media (max-width: 760px) {
+      .wrapped-teaser-band { margin: 0 20px 28px; padding: 22px; }
+      .wrapped-teaser-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 0; }
+      .wrapped-teaser-num { padding: 0 16px; }
+      .wrapped-teaser-num:nth-child(odd) { border-left: 0; padding-left: 0; }
+    }
+
     .vibe-teaser { border-bottom: 0.5px solid var(--border); }
     .vibe-teaser-body {
       display: grid;
@@ -884,6 +940,24 @@
     </div>
   </section>
 
+  <!-- AI WRAPPED — beviset under Vibe-kode-påstanden. Sæsonbetonet: dec-jan.
+       Derefter ned til én linje i /vibe-hero'en, så forsiden ikke bliver et arkiv. -->
+  <section class="wrapped-teaser" aria-labelledby="wrappedTeaserTitle" data-reveal>
+    <div class="section-header">
+      <h2 class="section-title" id="wrappedTeaserTitle">AI Wrapped 2026</h2>
+      <a href="ai-wrapped" class="section-link">Se hele året →</a>
+    </div>
+    <a href="ai-wrapped" class="wrapped-teaser-band" data-track="wrapped-teaser-front">
+      <div class="wrapped-teaser-nums" data-reveal-stagger>
+        <div class="wrapped-teaser-num"><strong>1.014</strong><span>commits i 13 repos</span></div>
+        <div class="wrapped-teaser-num is-hero"><strong>98 %</strong><span>skrevet af en AI-agent</span></div>
+        <div class="wrapped-teaser-num"><strong>259.806</strong><span>linjer kode tilføjet</span></div>
+        <div class="wrapped-teaser-num"><strong>11</strong><span>egne skills bygget</span></div>
+      </div>
+      <span class="wrapped-teaser-cta">Swipe gennem året →</span>
+    </a>
+  </section>
+
   <!-- ANBEFALINGER -->
   <div id="recSection" style="min-height: 300px;" data-reveal>
     <div class="section-header">
@@ -999,7 +1073,7 @@
 
   <script src="js/card-hand.js?v=1.0.1"></script>
 
-  <script src="js/main.js?v=1.5.6"></script>
+  <script src="js/main.js?v=1.5.7"></script>
   <script src="js/origami.js?v=1.0.6"></script>
   <script>
     // Sikkerheds-funktioner

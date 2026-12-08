@@ -283,6 +283,7 @@ function initSharedLayout() {
         <li class="nav-secondary"><a href="cv">CV & Erfaring</a></li>
         <li class="nav-secondary"><a href="recommendations">Anbefalinger</a></li>
         <li class="nav-secondary"><a href="vibe">Vibe-kode</a></li>
+        <li class="nav-secondary"><a href="ai-wrapped">AI Wrapped 2026</a></li>
         <li class="nav-secondary"><a href="vacation-reply">Ferie-autosvar 🏖</a></li>
         <li><a href="#" data-contact data-track="contact-open-header">Kontakt</a></li>
       </ul>
@@ -309,6 +310,7 @@ function initSharedLayout() {
       <li><a href="cv">CV & Erfaring</a></li>
       <li><a href="recommendations">Anbefalinger</a></li>
       <li><a href="vibe">Vibe-kode</a></li>
+      <li><a href="ai-wrapped">AI Wrapped 2026</a></li>
       <li><a href="vacation-reply">Ferie-autosvar 🏖</a></li>
       <li class="mobile-only"><a href="#" data-contact data-track="contact-open-mobile">Kontakt</a></li>
     </ul>
@@ -336,6 +338,7 @@ function initSharedLayout() {
         <li><a href="cv">CV & Erfaring</a></li>
         <li><a href="recommendations">Anbefalinger</a></li>
         <li><a href="vibe">Vibe-kode</a></li>
+        <li><a href="ai-wrapped">AI Wrapped 2026</a></li>
       </ul>
     </div>
 

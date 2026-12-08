@@ -355,7 +355,7 @@ $buildLines = [
   <!-- SHARED FOOTER -->
   <footer id="global-footer" class="footer"></footer>
 
-  <script src="js/main.js?v=1.5.6"></script>
+  <script src="js/main.js?v=1.5.7"></script>
   <script src="js/vibe.js?v=1.0.0"></script>
 </body>
 </html>

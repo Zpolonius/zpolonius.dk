@@ -1,0 +1,148 @@
+{
+  "year": 2026,
+  "period": "1. januar til 7. december 2026",
+  "month_labels": ["j", "f", "m", "a", "m", "j", "j", "a", "s", "o", "n", "d"],
+
+  "headline": {
+    "commits": 1014,
+    "ai_share": 98,
+    "lines_added": 259806,
+    "lines_deleted": 57019,
+    "tokens": 14830316,
+    "agents": 3,
+    "peak_hour": 21,
+    "platforms": 4,
+    "repos": 13,
+    "skills": 11,
+    "tirsdag_prompts": 2088,
+    "friday_reviews": 13,
+    "subagents": 199,
+    "active_days": 105,
+    "longest_streak": 10,
+    "thanks": 122,
+    "please": 17,
+    "stops": 46
+  },
+
+  "commits_per_month": [172, 126, 167, 52, 141, 13, 29, 14, 42, 79, 175, 4],
+  "lines_per_month": [19244, 15504, 12563, 11812, 36010, 5175, 4049, 3181, 12444, 77364, 61632, 828],
+  "tokens_per_month": [0, 0, 0, 0, 82115, 536849, 325886, 1496507, 1697370, 3617457, 5783924, 1290208],
+
+  "commits_per_weekday": [
+    ["Mandag", 228],
+    ["Tirsdag", 143],
+    ["Onsdag", 176],
+    ["Torsdag", 125],
+    ["Fredag", 156],
+    ["Lørdag", 59],
+    ["Søndag", 127]
+  ],
+
+  "commits_per_hour": {
+    "6": 13, "7": 7, "8": 58, "9": 94, "10": 76, "11": 49,
+    "12": 31, "13": 54, "14": 99, "15": 44, "16": 43, "17": 22,
+    "18": 51, "19": 88, "20": 101, "21": 108, "22": 70, "23": 6
+  },
+
+  "languages": [
+    ["TypeScript", 1201],
+    ["Dart", 671],
+    ["HTML", 608],
+    ["JavaScript", 465],
+    ["Kotlin", 381],
+    ["Python", 211],
+    ["PHP", 164]
+  ],
+
+  "repos": [
+    ["Private projekter", 369],
+    ["Tirsdag", 164],
+    ["zpolonius.dk", 161],
+    ["Andre 6", 130],
+    ["Skafferiet", 105],
+    ["DarkIO", 85]
+  ],
+
+  "agents": [
+    ["Claude Code, prompts", 2406],
+    ["Gemini CLI, prompts", 2218],
+    ["Antigravity, samtaler", 427],
+    ["Subagenter sat i gang", 199]
+  ],
+
+  "projects": [
+    ["Tirsdag 2.0", 2088],
+    ["zpolonius.dk", 105],
+    ["DarkIO", 69],
+    ["Skafferiet", 68],
+    ["Andre projekter", 58]
+  ],
+
+  "commit_authors": {
+    "agent_signed": 261,
+    "agent_committed_by_me": 733,
+    "me": 20
+  },
+
+  "skills": [
+    "linkedin-opslag",
+    "posten-html-deck",
+    "hedwig-design",
+    "dev-review-loop",
+    "tirsdag-issue",
+    "darkio-issue",
+    "projekt-issue",
+    "bring-rapport-generator",
+    "posten-bring-praesentation",
+    "git-commit-message",
+    "traenings-maanedsgennemgang"
+  ],
+
+  "friday_weeks": {
+    "from": 37,
+    "to": 49,
+    "ok": [42, 43, 45, 46, 48]
+  },
+
+  "receipt": [
+    ["Commits", "1.014"],
+    ["Skrevet af AI-agenter", "ca. 98 %"],
+    ["Linjer kode", "259.806"],
+    ["Tokens skrevet af agenter", "14.830.316"],
+    ["Prompts til Claude Code", "2.406"],
+    ["Længste stime", "10 dage"],
+    ["Egne skills", "11"],
+    ["Prompts til Tirsdag 2.0", "2.088"]
+  ],
+
+  "band": [
+    { "value": "1.014", "label": "commits i 13 repos", "hero": false },
+    { "value": "98 %", "label": "skrevet af en AI-agent", "hero": true },
+    { "value": "259.806", "label": "linjer kode tilføjet", "hero": false },
+    { "value": "11", "label": "egne skills bygget", "hero": false }
+  ],
+
+  "table": [
+    ["Commits i 13 repos", "1.014", "Flest i januar (172) og november (175). Juni: 13."],
+    ["Skrevet af en AI-agent", "ca. 98 %", "Agenten har signeret 261; 733 har jeg committet for den."],
+    ["Linjer kode tilføjet", "259.806", "Oktober alene stod for 77.364. 57.019 linjer slettet."],
+    ["Tokens skrevet af agenter", "14.830.316", "Ca. 22.000 sider tekst. November: 5.783.924."],
+    ["Prompts til Claude Code", "2.406", "Plus 2.218 til Gemini CLI og 427 samtaler i Antigravity."],
+    ["Subagenter sat i gang", "199", "Agenter, der selv satte agenter i gang."],
+    ["Egne skills bygget", "11", "Mest brugte: linkedin-opslag."],
+    ["Prompts til Tirsdag 2.0", "2.088", "Næsten 9 ud af 10 prompts gik til ét projekt."],
+    ["Aktive dage", "105", "Mindst ét commit. Længste stime: 10 dage i træk."],
+    ["Travleste time", "kl. 21", "42 % af alle commits kom efter kl. 18."],
+    ["Travleste dag", "Mandag", "228 commits. Rekord: 37 commits mandag 26. januar."],
+    ["Fredagsanalyser", "13", "Uge 37 til 49. Fem eksperimenter overlevede."]
+  ],
+
+  "method": [
+    "Commits er talt i 13 GitHub-repos fra 1. januar til 7. december 2026.",
+    "Linjetal er uden lockfiler, build-output, genereret og minificeret kode.",
+    "AI-andelen på ca. 98 % er mit eget skøn: agenten har signeret 261 commits, og resten har jeg committet for den.",
+    "Tokens er dem, agenterne selv skrev. I alt passerede 3,25 mia. tokens, men 97 % af det var genlæsning af kontekst.",
+    "Tirsdag flyttede til Bring på GitHub i april. Commits derefter er ikke talt med.",
+    "Claude Code kørte maj–december, Gemini CLI januar–juni, Antigravity februar–december, på både Mac og Windows."
+  ]
+}
