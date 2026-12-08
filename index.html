@@ -1108,14 +1108,41 @@
       return div.textContent || div.innerText || "";
     }
 
+    function renderSectionFallback(el, message) {
+      if (!el) return;
+      el.removeAttribute('aria-busy');
+      el.innerHTML = `<div class="section-empty-state" role="status" style="grid-column: 1 / -1; width: 100%; padding: 36px 24px; text-align: center; border: 0.5px solid var(--border-md); border-radius: 16px; background: var(--bg-card); color: var(--text-muted); font-size: 15px; line-height: 1.6;">${esc(message)}</div>`;
+    }
+
+    function renderFailedFrontSections() {
+      const bentoGrid = document.getElementById('bentoGrid');
+      const projGrid = document.getElementById('featuredProjects');
+      const blogSec = document.getElementById('blogSection');
+      const blogGridEl = document.getElementById('blogGrid');
+      const expGrid = document.getElementById('featuredExperience');
+
+      if (window.renderBentoSection) {
+        window.renderBentoSection(bentoGrid, null);
+      } else {
+        renderSectionFallback(bentoGrid, 'Kunne ikke indlæse profilkort lige nu. Prøv at genindlæse siden.');
+      }
+      renderSectionFallback(projGrid, 'Kunne ikke indlæse projekter lige nu. Prøv at genindlæse siden.');
+      if (blogSec) blogSec.style.display = 'block';
+      renderSectionFallback(blogGridEl, 'Kunne ikke indlæse indsigter lige nu. Prøv at genindlæse siden.');
+      renderSectionFallback(expGrid, 'Kunne ikke indlæse erfaring lige nu. Prøv at genindlæse siden.');
+    }
+
     // Load dynamic content
     loadContentData().then(data => {
-      if (!data) return;
+      if (!data) {
+        renderFailedFrontSections();
+        return;
+      }
 
       // Hero
       if (data.hero) {
         const h = data.hero;
-        const name = h.name || data.site.name || 'Zacharias Polonius';
+        const name = h.name || data.site?.name || 'Zacharias Polonius';
         document.getElementById('heroName').innerHTML = name.replace(' ', '<br>');
         
         // Skrivemaskinen kører ét sted: eyebrow-pillen. Kun de korte roller
@@ -1151,39 +1178,58 @@
       }
 
       // Profilkort ("Kort fortalt") — tegnes af widgetten i js/card-hand.js
-      window.renderCardHand && window.renderCardHand(document.getElementById('bentoGrid'), data.bento);
+      const bentoGrid = document.getElementById('bentoGrid');
+      if (bentoGrid) {
+        if (window.renderBentoSection) {
+          window.renderBentoSection(bentoGrid, data);
+        } else {
+          const bentoItems = Array.isArray(data.bento) ? data.bento : [];
+          if (bentoItems.length > 0 && window.renderCardHand) {
+            window.renderCardHand(bentoGrid, bentoItems);
+            bentoGrid.removeAttribute('aria-busy');
+          } else {
+            renderSectionFallback(bentoGrid, 'Ingen profilkort at vise endnu.');
+          }
+        }
+      }
 
       // Projects
       const projGrid = document.getElementById('featuredProjects');
       if (projGrid) {
+        projGrid.removeAttribute('aria-busy');
         const latestProj = (data.projects || []).filter(p => p.visible !== false).slice(0, 3);
         const catLabels = { ai:'AI', checkout:'Checkout', konvertering:'Konvertering', work:'Arbejde', volunteer:'Frivillig' };
         const catClass  = { ai:'tag-ai', checkout:'tag-ai', konvertering:'tag-ai', work:'tag-work', volunteer:'tag-vol' };
 
-        projGrid.innerHTML = latestProj.map(p => `
-          <a href="projects/${p.id}" class="proj-card">
-            ${p.cover ? `
-              <div class="proj-card-img-wrap">
-                <img src="${p.cover}" alt="${esc(p.cover_alt||p.title)}" class="proj-card-img" style="object-position: ${p.cover_pos || 'center center'}" loading="lazy" onerror="this.parentElement.style.display='none'">
+        if (latestProj.length > 0) {
+          projGrid.innerHTML = latestProj.map(p => `
+            <a href="projects/${p.id}" class="proj-card">
+              ${p.cover ? `
+                <div class="proj-card-img-wrap">
+                  <img src="${p.cover}" alt="${esc(p.cover_alt||p.title)}" class="proj-card-img" style="object-position: ${p.cover_pos || 'center center'}" loading="lazy" onerror="this.parentElement.style.display='none'">
+                </div>
+              ` : ''}
+              <div class="proj-card-body">
+                <div class="tag ${catClass[p.category]||''} proj-tag">${esc(catLabels[p.category]||p.tag||p.category)}</div>
+                <div class="proj-title">${esc(p.title)}</div>
+                <p class="proj-desc">${esc(stripHtml(p.desc || '').slice(0, 100))}${p.desc && stripHtml(p.desc).length > 100 ? '...' : ''}</p>
+                <span class="proj-arrow">Se case →</span>
               </div>
-            ` : ''}
-            <div class="proj-card-body">
-              <div class="tag ${catClass[p.category]||''} proj-tag">${esc(catLabels[p.category]||p.tag||p.category)}</div>
-              <div class="proj-title">${esc(p.title)}</div>
-              <p class="proj-desc">${esc(stripHtml(p.desc || '').slice(0, 100))}${p.desc && stripHtml(p.desc).length > 100 ? '...' : ''}</p>
-              <span class="proj-arrow">Se case →</span>
-            </div>
-          </a>
-        `).join('');
+            </a>
+          `).join('');
+        } else {
+          renderSectionFallback(projGrid, 'Ingen projekter at vise endnu.');
+        }
       }
 
       // Blog/Insights
       const blogSec = document.getElementById('blogSection');
       const blogGridEl = document.getElementById('blogGrid');
       if (blogGridEl) {
+        blogGridEl.removeAttribute('aria-busy');
         const arts = (data.articles || []).filter(a => a.visible !== false).reverse().slice(0, 3);
+        if (blogSec) blogSec.style.display = 'block';
         if (arts.length > 0) {
-          blogSec.style.display = 'block';
           blogGridEl.innerHTML = arts.map(a => `
             <a href="insights/${a.id}" class="proj-card">
               ${a.cover ? `
@@ -1203,22 +1249,27 @@
             </a>
           `).join('');
         } else {
-          blogSec.style.display = 'none';
+          renderSectionFallback(blogGridEl, 'Ingen indsigter at vise endnu.');
         }
       }
 
       // CV Experience
       const expGrid = document.getElementById('featuredExperience');
       if (expGrid) {
+        expGrid.removeAttribute('aria-busy');
         const latestJobs = (data.cv?.jobs || []).filter(j => j.visible !== false && j.category !== 'volunteer').slice(0, 3);
-        expGrid.innerHTML = latestJobs.map(j => `
-          <a href="cv/${j.id}" class="cv-item">
-            <div class="cv-year">${esc(j.period)}</div>
-            <div class="cv-role">${esc(j.role)}</div>
-            <div class="cv-company">${esc(j.company)}</div>
-            <p class="cv-desc">${esc(j.desc || '')}</p>
-          </a>
-        `).join('');
+        if (latestJobs.length > 0) {
+          expGrid.innerHTML = latestJobs.map(j => `
+            <a href="cv/${j.id}" class="cv-item">
+              <div class="cv-year">${esc(j.period)}</div>
+              <div class="cv-role">${esc(j.role)}</div>
+              <div class="cv-company">${esc(j.company)}</div>
+              <p class="cv-desc">${esc(j.desc || '')}</p>
+            </a>
+          `).join('');
+        } else {
+          renderSectionFallback(expGrid, 'Ingen erhvervserfaring at vise endnu.');
+        }
       }
 
       // Education
@@ -1260,7 +1311,11 @@
       const recDotsEl = document.getElementById('recDots');
       if (recGrid) {
         const recs = (data.cv?.recommendations || []).filter(r => r.visible !== false);
-        if (recs.length === 0) { document.getElementById('recSection').style.display = 'none'; return; }
+        if (recs.length === 0) {
+          const recSec = document.getElementById('recSection');
+          if (recSec) recSec.style.display = 'none';
+          return;
+        }
 
         let recIdx = 0;
         let recTimer = null;
@@ -1361,6 +1416,10 @@
       // Init scroll-reveal FØRST når det dynamiske indhold er renderet,
       // så observeren måler korrekte positioner (ikke tomme grids).
       if (window.initScrollReveal) window.initScrollReveal();
+    })
+    .catch(err => {
+      console.error('Forside-data fejl:', err);
+      renderFailedFrontSections();
     });
 
     function initVibeTeaserTypewriter() {

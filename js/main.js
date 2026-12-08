@@ -16,31 +16,42 @@ function esc(str) {
 /**
  * Centraliseret indlæsning af indhold (api/content.php, skjulte elementer filtreret) med fejlhåndtering og caching
  */
+let contentDataPromise = null;
+
 window.loadContentData = async function() {
   if (window.contentData) return window.contentData;
-  
-  try {
-    const response = await fetch('api/content.php?t=' + Date.now());
-    if (!response.ok) throw new Error('Kunne ikke hente data-filen (HTTP ' + response.status + ')');
-    const data = await response.json();
-    window.contentData = data;
-    return data;
-  } catch (err) {
-    console.error('Data-fejl:', err);
-    // Vis en brugerbesked hvis muligt
-    const main = document.querySelector('main') || document.body;
-    const errorDiv = document.createElement('div');
-    errorDiv.className = 'error-state';
-    errorDiv.innerHTML = `
-      <div style="padding: 100px 40px; text-align: center; color: var(--text-faint);">
-        <h2 style="color: var(--text); margin-bottom: 16px;">Hov! Indholdet kunne ikke indlæses 📡</h2>
-        <p>Der opstod en fejl ved hentning af portefølje-data. Prøv at genindlæse siden eller kontakt mig direkte.</p>
-        <button onclick="location.reload()" class="btn-outline" style="margin-top: 24px;">Genindlæs side ↻</button>
-      </div>
-    `;
-    main.prepend(errorDiv);
-    return null;
-  }
+  if (contentDataPromise) return contentDataPromise;
+
+  contentDataPromise = (async () => {
+    try {
+      const response = await fetch('api/content.php?t=' + Date.now());
+      if (!response.ok) throw new Error('Kunne ikke hente data-filen (HTTP ' + response.status + ')');
+      const data = await response.json();
+      window.contentData = data;
+      return data;
+    } catch (err) {
+      console.error('Data-fejl:', err);
+      // Vis en brugerbesked hvis muligt
+      const main = document.querySelector('main') || document.body;
+      if (main && typeof main.prepend === 'function' && (!main.querySelector || !main.querySelector('.error-state'))) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'error-state';
+        errorDiv.innerHTML = `
+          <div style="padding: 100px 40px; text-align: center; color: var(--text-faint);">
+            <h2 style="color: var(--text); margin-bottom: 16px;">Hov! Indholdet kunne ikke indlæses 📡</h2>
+            <p>Der opstod en fejl ved hentning af portefølje-data. Prøv at genindlæse siden eller kontakt mig direkte.</p>
+            <button onclick="location.reload()" class="btn-outline" style="margin-top: 24px;">Genindlæs side ↻</button>
+          </div>
+        `;
+        main.prepend(errorDiv);
+      }
+      return null;
+    } finally {
+      contentDataPromise = null;
+    }
+  })();
+
+  return contentDataPromise;
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -578,22 +589,44 @@ function initSkipLink() {
   document.body.prepend(link);
 }
 
-window.initGlobalBento = function() {
+function renderBentoFallback(bGrid, isError) {
+  if (!bGrid) return;
+  bGrid.removeAttribute('aria-busy');
+  bGrid.removeAttribute('role');
+  bGrid.innerHTML = `<div class="section-empty-state" role="status" style="grid-column: 1 / -1; width: 100%; max-width: 560px; margin: 0 auto; padding: 36px 24px; text-align: center; border: 0.5px solid var(--border-md); border-radius: 16px; background: var(--bg-card); color: var(--text-muted); font-size: 15px; line-height: 1.6;">${
+    isError
+      ? 'Kunne ikke indlæse profilkort lige nu. Prøv at genindlæse siden.'
+      : 'Ingen profilkort at vise endnu.'
+  }</div>`;
+}
+
+window.renderBentoSection = function(bGrid, data) {
+  if (!bGrid) return;
+  if (!data) {
+    renderBentoFallback(bGrid, true);
+    return;
+  }
+  const items = Array.isArray(data.bento) ? data.bento : [];
+  if (items.length === 0 || !window.renderCardHand) {
+    renderBentoFallback(bGrid, false);
+    return;
+  }
+  window.renderCardHand(bGrid, items);
+  bGrid.removeAttribute('aria-busy');
+};
+
+window.initGlobalBento = async function() {
   const bGrid = document.getElementById('bentoGrid');
   if (!bGrid) return;
 
-  // Kortene tegnes af widgetten i js/card-hand.js
-  const render = data => window.renderCardHand && window.renderCardHand(bGrid, data.bento);
-
-  if (window.contentData) {
-    render(window.contentData);
-  } else {
-    fetch('api/content.php?t=' + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        window.contentData = data;
-        render(data);
-      });
+  try {
+    const data = window.contentData || await window.loadContentData();
+    window.renderBentoSection(bGrid, data);
+  } catch (err) {
+    console.error('Bento-fejl:', err);
+    renderBentoFallback(bGrid, true);
+  } finally {
+    bGrid.removeAttribute('aria-busy');
   }
 };
 
