@@ -1412,14 +1412,14 @@
         startTimer();
       }
     })
-    .catch(err => {
-      console.error('Forside-data fejl:', err);
-      renderFailedFrontSections();
-    })
     .finally(() => {
       // Init scroll-reveal FØRST når det dynamiske indhold er renderet,
       // så observeren måler korrekte positioner (ikke tomme grids).
       if (window.initScrollReveal) window.initScrollReveal();
+    })
+    .catch(err => {
+      console.error('Forside-data fejl:', err);
+      renderFailedFrontSections();
     });
 
     function initVibeTeaserTypewriter() {
