@@ -188,17 +188,17 @@ function loadDeferredContent() {
 
     if (type === 'spotify') {
       container.innerHTML = `
-        <div class="spotify-facade" onclick="activateSpotify(this)">
-          <div class="facade-content">
-            <div class="facade-play-btn">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            </div>
-            <div class="facade-info">
-              <div class="facade-title">${esc(title)}</div>
-              <div class="facade-sub">Klik for at indlæse afspiller fra Spotify</div>
-            </div>
-          </div>
-        </div>
+        <button type="button" class="spotify-facade" onclick="activateSpotify(this)" aria-label="Indlæs og afspil Spotify-podcast">
+          <span class="facade-content">
+            <span class="facade-play-btn">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+            <span class="facade-info">
+              <span class="facade-title">${esc(title)}</span>
+              <span class="facade-sub">Klik for at indlæse afspiller fra Spotify</span>
+            </span>
+          </span>
+        </button>
       `;
     }
   });
@@ -303,7 +303,7 @@ function initSharedLayout() {
           <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
           <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
-        <button class="theme-switch" onclick="toggleTheme()" title="Skift tema">☀</button>
+        <button class="theme-switch" type="button" onclick="toggleTheme()" title="Skift til lyst tema" aria-label="Skift til lyst tema">☀</button>
         <button class="nav-btn desktop-only" data-contact${topicAttr} data-track="contact-open-header-cta">${offer.navBtn}</button>
       </div>
     </nav>
@@ -369,14 +369,14 @@ function initSharedLayout() {
     <div class="footer-col">
       <div class="footer-col-title">Social</div>
       <div class="footer-social">
-        <a href="https://www.linkedin.com/in/zpolonius/" target="_blank" class="social-icon" title="LinkedIn" data-track="linkedin-footer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+        <a href="https://www.linkedin.com/in/zpolonius/" target="_blank" rel="noopener noreferrer" class="social-icon" title="LinkedIn" aria-label="Zacharias Polonius på LinkedIn (åbner i ny fane)" data-track="linkedin-footer">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
         </a>
-        <a href="https://www.instagram.com/zackp91/" target="_blank" class="social-icon" title="Instagram" data-track="instagram-footer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+        <a href="https://www.instagram.com/zackp91/" target="_blank" rel="noopener noreferrer" class="social-icon" title="Instagram" aria-label="Zacharias Polonius på Instagram (åbner i ny fane)" data-track="instagram-footer">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
         </a>
-        <a href="https://www.facebook.com/zpolonius" target="_blank" class="social-icon" title="Facebook" data-track="facebook-footer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+        <a href="https://www.facebook.com/zpolonius" target="_blank" rel="noopener noreferrer" class="social-icon" title="Facebook" aria-label="Zacharias Polonius på Facebook (åbner i ny fane)" data-track="facebook-footer">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
         </a>
       </div>
     </div>
@@ -393,7 +393,7 @@ function initSharedLayout() {
               <div class="modal-title" id="contactModalTitle">${offer.title}</div>
               <div class="modal-sub">Jeg svarer når kaffen er klar.</div>
             </div>
-            <button class="modal-close" type="button" onclick="closeContact()" aria-label="Luk">✕</button>
+            <button class="modal-close" type="button" onclick="closeContact()" aria-label="Luk kontaktvindue"><span aria-hidden="true">✕</span></button>
           </div>
           <div class="modal-progress"><div class="modal-progress-bar" id="contactProgressBar"></div></div>
           <div class="modal-divider"></div>
@@ -790,9 +790,11 @@ function toggleTheme() {
 
 function updateThemeIcon() {
   const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  const label = isDark ? 'Skift til lyst tema' : 'Skift til mørkt tema';
   document.querySelectorAll('.theme-switch').forEach(btn => {
     btn.textContent = isDark ? '☀' : '☽';
-    btn.title = isDark ? 'Skift til lys tilstand' : 'Skift til mørk tilstand';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
   });
 }
 
