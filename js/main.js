@@ -344,7 +344,7 @@ function initSharedLayout() {
       <ul class="footer-nav">
         <li><a href="/">Hjem</a></li>
         <li><a href="about">Om mig</a></li>
-        <li><a href="projects">Business Cases</a></li>
+        <li><a href="projects">Projekter</a></li>
         <li><a href="insights">Indsigter</a></li>
         <li><a href="cv">CV & Erfaring</a></li>
         <li><a href="recommendations">Anbefalinger</a></li>
@@ -469,7 +469,7 @@ function initSharedLayout() {
         <span class="bottom-nav-label">Kontakt</span>
       </button>
       <div class="bottom-nav-divider"></div>
-      <button class="bottom-nav-item" id="mobileBurgerBtn">
+      <button class="bottom-nav-item" id="mobileBurgerBtn" data-page="mere">
         <span class="bottom-nav-icon">☰</span>
         <span class="bottom-nav-label">Mere</span>
       </button>
@@ -800,12 +800,19 @@ function updateThemeIcon() {
 
 /* ---- ACTIVE NAV ---- */
 function initActiveNav() {
-  let page = location.pathname.split('/').pop() || '/';
-  if (page === '') page = '/';
-  
+  const norm = p => {
+    const seg = (p || '').replace(/^\/+|\/+$/g, '').split('/')[0] || '';
+    const base = seg.replace(/\.(html|php)$/i, '');
+    const aliases = { '': 'index', projekter: 'projects', artikler: 'insights', anbefalinger: 'recommendations' };
+    const key = aliases[base] || base;
+    return key === 'index' ? '/' : key;
+  };
+  const page = norm(location.pathname);
+
   document.querySelectorAll('.nav-links a, .nav-burger-links a').forEach(a => {
     const href = a.getAttribute('href');
-    if (href === page || (page === '/' && href === '/') || href === page + '.html') {
+    if (!href || href.startsWith('#')) return;
+    if (norm(href) === page) {
       a.classList.add('active');
     }
   });
@@ -827,7 +834,7 @@ function initHamburger() {
       hamburgerBtn.querySelector('.icon-menu').style.display = open ? 'none' : '';
       hamburgerBtn.querySelector('.icon-close').style.display = open ? '' : 'none';
     }
-    if (mobileBurgerBtn) mobileBurgerBtn.classList.toggle('active', open);
+    if (mobileBurgerBtn) mobileBurgerBtn.classList.toggle('active', open || mobileBurgerBtn.dataset?.activePage === 'true');
     // Prevent body scroll when menu open
     document.body.style.overflow = open ? 'hidden' : '';
   }
@@ -860,27 +867,46 @@ function initBottomNav() {
   const nav = document.getElementById('bottomNav');
   if (!nav) return;
 
-  const page = location.pathname.split('/').pop() || '';
+  const page = location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] || '';
   const map = {
     'index.html':           'hjem',
+    'index.php':            'hjem',
     '':                     'hjem',
     'index':                'hjem',
     'projects.html':        'projekter',
+    'projects.php':         'projekter',
     'projects':             'projekter',
-    'cv.html':              'cv',
-    'cv':                   'cv',
-    'recommendations.html': 'anbefalinger',
-    'recommendations':      'anbefalinger',
-    'about.html':           'om',
-    'about':                'om',
-    'contact.html':         'kontakt',
-    'contact':              'kontakt',
+    'projekter':            'projekter',
     'insights':             'indsigter',
     'insights.html':        'indsigter',
+    'insights.php':         'indsigter',
+    'artikler':             'indsigter',
+    'cv.html':              'mere',
+    'cv.php':               'mere',
+    'cv':                   'mere',
+    'recommendations.html': 'mere',
+    'recommendations.php':  'mere',
+    'recommendations':      'mere',
+    'anbefalinger':         'mere',
+    'about.html':           'mere',
+    'about.php':            'mere',
+    'about':                'mere',
+    'vibe':                 'mere',
+    'vibe.php':             'mere',
+    'ai-wrapped':           'mere',
+    'ai-wrapped.php':       'mere',
+    'vacation-reply':       'mere',
+    'vacation-reply.html':  'mere',
+    'contact.html':         'kontakt',
+    'contact':              'kontakt',
   };
-  const activeKey = map[page];
+  const activeKey = map[page] || map[page.replace(/\.(html|php)$/i, '')];
   if (activeKey) {
-    nav.querySelector(`[data-page="${activeKey}"]`)?.classList.add('active');
+    const target = nav.querySelector(`[data-page="${activeKey}"]`);
+    if (target) {
+      target.classList.add('active');
+      if (target.dataset) target.dataset.activePage = 'true';
+    }
   }
 
   nav.querySelector('[data-contact-mobile]')?.addEventListener('click', openContact);
