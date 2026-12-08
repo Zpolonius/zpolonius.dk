@@ -597,7 +597,7 @@
       padding: 20px 40px;
       transition: opacity 0.25s ease;
     }
-    .rec-nav { display: flex; align-items: center; gap: 10px; }
+    .rec-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     /* Pile + "Se alle anbefalinger" må bryde på smalle telefoner (ellers 21px vandret scroll ved 320px) */
     #recSection .section-footer { flex-wrap: wrap; }
     .rec-nav-arrow {
@@ -613,15 +613,27 @@
       flex-shrink: 0;
     }
     .rec-nav-arrow:hover { border-color: var(--blue); color: var(--blue); }
-    .rec-dots { display: flex; gap: 6px; align-items: center; }
+    .rec-dots { display: flex; gap: 0; align-items: center; flex-wrap: wrap; }
     .rec-dot {
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: var(--text-ghost);
+      width: 44px; height: 44px;
+      min-width: 44px; min-height: 44px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .rec-dot.active { background: var(--blue); transform: scale(1.4); }
+    .rec-dot::before {
+      content: "";
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--text-ghost);
+      transition: all 0.2s;
+    }
+    .rec-dot.active::before { background: var(--blue); transform: scale(1.4); }
     .rec-card {
       background: var(--bg-card);
       border: 0.5px solid var(--border-md);
@@ -976,12 +988,12 @@
     </div>
     <div class="section-footer" style="justify-content:space-between; gap:16px;">
       <div class="rec-nav">
-        <button class="rec-nav-arrow" id="recPrev" aria-label="Forrige">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <button type="button" class="rec-nav-arrow" id="recPrev" aria-label="Forrige">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
         <div class="rec-dots" id="recDots"></div>
-        <button class="rec-nav-arrow" id="recNext" aria-label="Næste">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        <button type="button" class="rec-nav-arrow" id="recNext" aria-label="Næste">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
       <a href="recommendations" class="btn-outline">Se alle anbefalinger</a>
@@ -1251,7 +1263,11 @@
         if (recs.length === 0) { document.getElementById('recSection').style.display = 'none'; return; }
 
         let recIdx = 0;
-        let recTimer;
+        let recTimer = null;
+        const reducedMotionMq = typeof window.matchMedia === 'function'
+          ? window.matchMedia('(prefers-reduced-motion: reduce)')
+          : null;
+        const prefersReducedMotion = () => Boolean(reducedMotionMq && reducedMotionMq.matches);
 
         const buildCard = r => {
           const raw = (r.intro || r.text || '').replace(/<[^>]+>/g, '').trim();
@@ -1273,25 +1289,45 @@
             </a>`;
         };
 
-        const goTo = idx => {
-          recIdx = ((idx % recs.length) + recs.length) % recs.length;
-          recGrid.style.opacity = '0';
-          setTimeout(() => {
-            const a = recs[recIdx];
-            const b = recs[(recIdx + 1) % recs.length];
-            recGrid.innerHTML = buildCard(a) + (recs.length > 1 ? buildCard(b) : '');
-            recGrid.style.opacity = '1';
-          }, 220);
-          recDotsEl?.querySelectorAll('.rec-dot').forEach((d, i) => d.classList.toggle('active', i === recIdx));
+        const renderPair = () => {
+          const a = recs[recIdx];
+          const b = recs[(recIdx + 1) % recs.length];
+          recGrid.innerHTML = buildCard(a) + (recs.length > 1 ? buildCard(b) : '');
+          recGrid.style.opacity = '1';
         };
 
-        const startTimer = () => { recTimer = setInterval(() => goTo(recIdx + 1), 5000); };
-        const resetTimer = () => { clearInterval(recTimer); startTimer(); };
+        const goTo = idx => {
+          recIdx = ((idx % recs.length) + recs.length) % recs.length;
+          if (prefersReducedMotion()) {
+            renderPair();
+          } else {
+            recGrid.style.opacity = '0';
+            setTimeout(renderPair, 220);
+          }
+          recDotsEl?.querySelectorAll('.rec-dot').forEach((d, i) => {
+            const isActive = i === recIdx;
+            d.classList.toggle('active', isActive);
+            d.setAttribute('aria-current', isActive ? 'true' : 'false');
+          });
+        };
+
+        const stopTimer = () => {
+          if (recTimer) {
+            clearInterval(recTimer);
+            recTimer = null;
+          }
+        };
+        const startTimer = () => {
+          stopTimer();
+          if (prefersReducedMotion()) return;
+          recTimer = setInterval(() => goTo(recIdx + 1), 5000);
+        };
+        const resetTimer = () => { stopTimer(); startTimer(); };
 
         // Dots (een per anbefaling)
         if (recDotsEl && recs.length > 2) {
           recDotsEl.innerHTML = recs.map((_, i) =>
-            `<div class="rec-dot${i === 0 ? ' active' : ''}" data-i="${i}"></div>`
+            `<button type="button" class="rec-dot${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Vis anbefaling ${i + 1}" aria-current="${i === 0 ? 'true' : 'false'}"></button>`
           ).join('');
           recDotsEl.addEventListener('click', e => {
             const dot = e.target.closest('.rec-dot');
@@ -1302,8 +1338,20 @@
         document.getElementById('recPrev')?.addEventListener('click', () => { goTo(recIdx - 1); resetTimer(); });
         document.getElementById('recNext')?.addEventListener('click', () => { goTo(recIdx + 1); resetTimer(); });
 
-        recGrid.addEventListener('mouseenter', () => clearInterval(recTimer));
+        recGrid.addEventListener('mouseenter', stopTimer);
         recGrid.addEventListener('mouseleave', startTimer);
+
+        if (reducedMotionMq) {
+          const onMotionChange = () => {
+            if (prefersReducedMotion()) stopTimer();
+            else startTimer();
+          };
+          if (typeof reducedMotionMq.addEventListener === 'function') {
+            reducedMotionMq.addEventListener('change', onMotionChange);
+          } else if (typeof reducedMotionMq.addListener === 'function') {
+            reducedMotionMq.addListener(onMotionChange);
+          }
+        }
 
         goTo(0);
         startTimer();
