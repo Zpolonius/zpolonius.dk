@@ -475,7 +475,7 @@ function initSharedLayout() {
         <p class="cta-bar-title">Klar til at optimere jeres digitale setup?</p>
         <p class="cta-bar-sub">Lad os tage en uforpligtende snak om jeres forretningsmål.</p>
       </div>
-      <button class="btn-primary" data-contact data-track="contact-open-cta-bar">Tjek min checkout →</button>
+      <button class="btn-primary" data-contact${topicAttr} data-track="contact-open-cta-bar">${offer.navBtn}</button>
     </div>
   `;
 
