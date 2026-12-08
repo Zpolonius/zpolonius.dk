@@ -29,6 +29,7 @@
 - [CV](https://zpolonius.dk/cv): Erhvervserfaring og uddannelse
 - [Anbefalinger](https://zpolonius.dk/recommendations): Udtalelser fra samarbejdspartnere
 - [Vibe-kode](https://zpolonius.dk/vibe): Hvordan jeg bygger med AI — live commits fra GitHub, skills og projekter
+- [AI Wrapped 2026](https://zpolonius.dk/ai-wrapped): Året med AI-agenter i tal — 1.014 commits, 259.806 linjer kode og ca. 98 % skrevet af en agent
 - [Kontakt](https://zpolonius.dk/contact): Book et uforpligtende checkout-review
 
 ## Profiler

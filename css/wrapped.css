@@ -1,0 +1,339 @@
+/* ============================================
+   AI WRAPPED — story-player + årets tal
+   Alle farver kommer fra tokens i css/style.css, så lyst og mørkt tema
+   følger sidens ☀-knap uden en eneste ekstra regel.
+   Inter er kun hentet i 400-700: display-vægten er derfor 700, aldrig 800
+   (800 ville blive browserens syntetiske fed).
+   Alle klasser er w-præfikset, fordi .card, .nav, .line og .big
+   allerede findes i style.css.
+   ============================================ */
+
+/* ---- INTRO ----
+   .section-title i style.css er et 14px versal-label, så siden har brug for
+   sin egen h1. Resten af siden bruger sidens egne sektionsoverskrifter. */
+.w-intro { padding: 56px 40px 36px; border-bottom: 0.5px solid var(--border); }
+.w-kicker {
+  font-size: var(--fs-label); font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--blue); margin-bottom: 14px;
+}
+.w-intro h1 {
+  margin: 0 0 18px;
+  font-size: clamp(38px, 7vw, 64px);
+  font-weight: 700; letter-spacing: -0.045em; line-height: 1.02;
+}
+.w-lead { margin: 0; max-width: 54ch; font-size: 17px; line-height: 1.6; color: var(--text-muted); }
+.w-intro-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.w-intro-btns button { cursor: pointer; font-family: var(--font); }
+
+/* Tabellen, metoden og CTA'en ligger i sidens egen 40px-margen */
+.w-table-wrap, .w-method-wrap, .w-cta-wrap { padding: 24px 40px 40px; }
+
+/* ---- STAGE ---- */
+.w-stage {
+  max-width: 560px;
+  margin: 36px auto 40px;
+  height: min(78vh, 860px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  font-family: var(--font);
+}
+
+/* ---- FREMDRIFTSSTREGER ---- */
+.w-bars { display: flex; gap: 4px; padding: 0 6px 10px; }
+.w-bars i {
+  flex: 1; height: 3px; border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  overflow: hidden;
+}
+.w-bars i b { display: block; height: 100%; width: 0; background: var(--text); }
+
+/* ---- KORTSPOR ---- */
+.w-track {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.w-track::-webkit-scrollbar { display: none; }
+.w-track:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.w-card {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px 20px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-radius: var(--radius-lg);
+  background: var(--bgc);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition: background-color 0.4s, color 0.4s;
+}
+
+/* Fire kortfarver, alle fra temaet */
+.w-a { --bgc: var(--bg);          --fg: var(--text);      --hl: var(--blue);        --alt: var(--bg-card); }
+.w-b { --bgc: var(--blue-solid);  --fg: #fff;             --hl: #fff;               --alt: rgba(255,255,255,0.14); }
+.w-c { --bgc: var(--bg-card);     --fg: var(--text);      --hl: var(--green);       --alt: var(--bg); }
+.w-d { --bgc: var(--paper);       --fg: var(--paper-ink); --hl: var(--origami-ink); --alt: rgba(23,21,31,0.08); }
+
+/* Papirkortet er tranens papir, men uden dens foldelinjer: på et kort i
+   den her størrelse blev de to diagonaler til ét stort X. */
+.w-card::-webkit-scrollbar { display: none; }
+
+/* ---- KORTTYPOGRAFI ---- */
+.w-line {
+  display: flex; justify-content: space-between; gap: 10px;
+  font-size: var(--fs-label); font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  opacity: 0.7;
+}
+.w-line span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.w-card h2 {
+  margin: 0;
+  font-size: clamp(26px, 6.4vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.w-big {
+  margin: 0;
+  font-size: clamp(60px, 19vw, 104px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.w-card p { margin: 0; max-width: 44ch; font-size: 15px; line-height: 1.55; }
+.w-src { font-size: 13px; opacity: 0.7; margin-top: auto; line-height: 1.5; }
+.w-pic { flex: 1; min-height: 170px; position: relative; }
+
+/* ---- MÅNEDSSØJLER ---- */
+.w-months {
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 5px; align-items: end; padding-bottom: 22px;
+}
+.w-months div {
+  background: var(--hl);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  position: relative;
+  transform-origin: bottom;
+}
+.w-months div.lo { background: color-mix(in srgb, var(--hl) 35%, transparent); }
+.w-months div span {
+  position: absolute; bottom: -20px; left: 0; right: 0;
+  text-align: center; font-size: 12px; opacity: 0.7;
+}
+.w-months div em {
+  position: absolute; top: -20px; left: -6px; right: -6px;
+  text-align: center; font-style: normal; font-size: 12px; font-weight: 600;
+}
+
+/* ---- PRIKKER ---- */
+.w-dots {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(7px, 1fr));
+  gap: 3px; align-content: start;
+}
+.w-dots i {
+  aspect-ratio: 1; border-radius: 50%;
+  background: color-mix(in srgb, var(--fg) 14%, transparent);
+}
+.w-dots i.c { background: var(--fg); }
+.w-dots i.g { background: color-mix(in srgb, var(--fg) 45%, transparent); }
+
+.w-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.w-key b {
+  display: inline-block; width: 11px; height: 11px; border-radius: 50%;
+  margin-right: 6px; vertical-align: -1px;
+  background: color-mix(in srgb, var(--fg) 14%, transparent);
+}
+.w-key b.c { background: var(--fg); }
+.w-key b.g { background: color-mix(in srgb, var(--fg) 45%, transparent); }
+
+/* ---- RÆKKER MED SØJLER ---- */
+.w-rows { display: grid; gap: 8px; }
+.w-rows .r {
+  display: grid; grid-template-columns: var(--lbl, 4.8em) minmax(0, 1fr) 3.4em;
+  gap: 10px; align-items: center; font-size: 15px;
+}
+.w-rows .r i {
+  height: 20px; border-radius: var(--radius-sm);
+  background: var(--hl); opacity: 0.3; display: block;
+  transform-origin: left;
+}
+.w-rows .r.hi i { opacity: 1; }
+.w-rows .r span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---- 24-TIMERS UR ---- */
+.w-clock { position: absolute; inset: 0; }
+.w-clock svg { width: 100%; height: 100%; }
+.w-clock text { font: 600 13px var(--font); fill: var(--fg); }
+
+/* ---- SKILL-MÆRKER ---- */
+.w-stamps { display: flex; flex-wrap: wrap; gap: 8px; }
+.w-stamps span {
+  border: 0.5px solid color-mix(in srgb, var(--fg) 35%, transparent);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px; font-size: 13px; font-weight: 600;
+  background: var(--alt); color: var(--fg);
+}
+.w-stamps span.top { background: var(--fg); color: var(--bgc); border-color: transparent; }
+
+/* ---- UGER ---- */
+.w-weeks { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; }
+.w-weeks i {
+  aspect-ratio: 1 / 1.6; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--fg) 16%, transparent);
+}
+.w-weeks i.ok { background: var(--hl); }
+
+.w-quote {
+  font-size: clamp(22px, 5.6vw, 29px); font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1.15;
+  border-left: 3px solid var(--hl); padding-left: 14px;
+}
+
+/* ---- ORDRESEDDEL OG KVITTERING ---- */
+.w-order, .w-receipt {
+  background: var(--paper); color: var(--paper-ink);
+  padding: 18px; font-size: 15px;
+  border-radius: var(--radius-sm);
+}
+.w-order { rotate: -1.5deg; margin-top: 4px; box-shadow: 0 12px 30px var(--origami-glow); }
+.w-order .row, .w-receipt .row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; }
+.w-order .row { border-bottom: 1px dashed rgba(23,21,31,0.2); }
+.w-order .row:last-child { border: 0; font-weight: 600; }
+.w-order .row span:last-child, .w-receipt .row span:last-child {
+  white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600;
+}
+.w-receipt hr { border: 0; border-top: 2px dashed rgba(23,21,31,0.2); margin: 8px 0; }
+.w-receipt .tot { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+
+/* ---- NAVIGATION UNDER KORTENE ---- */
+.w-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 6px 0; }
+.w-nav button {
+  font: 600 15px var(--font); min-height: 44px; padding: 0 20px;
+  border-radius: var(--radius-pill); border: 0.5px solid var(--border-md);
+  background: transparent; color: var(--text); cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.w-nav button:hover:not(:disabled) { border-color: var(--text); }
+.w-nav button.go { background: var(--blue-solid); border-color: transparent; color: #fff; }
+.w-nav button.go:hover { background: var(--blue-solid-hover); }
+.w-nav button:disabled { opacity: 0.35; cursor: default; }
+.w-nav button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.w-nav .mid { display: flex; align-items: center; gap: 10px; }
+.w-hint { display: none; } /* kun på telefon, hvor swipe er måden at skifte på */
+.w-nav output { font-size: 14px; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.w-nav button.pp {
+  min-height: 44px; width: 44px; padding: 0;
+  display: grid; place-items: center; border: 0;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.w-nav button.pp svg { width: 15px; height: 15px; fill: var(--text); }
+
+/* ---- KONFETTI ---- */
+.w-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.w-confetti i { position: absolute; top: -20px; width: 8px; height: 13px; border-radius: 2px; opacity: 0; }
+
+/* ============================================
+   BEVÆGELSE — slås kun til med .w-motion på <html>
+   (sat af et lille script, og aldrig ved prefers-reduced-motion)
+   ============================================ */
+.w-motion .w-card > *:not(.w-confetti) {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.w-motion .w-card.on > *:not(.w-confetti) { opacity: 1; transform: none; }
+.w-motion .w-card.on > *:nth-child(2) { transition-delay: 0.08s; }
+.w-motion .w-card.on > *:nth-child(3) { transition-delay: 0.16s; }
+.w-motion .w-card.on > *:nth-child(4) { transition-delay: 0.24s; }
+.w-motion .w-card.on > *:nth-child(5) { transition-delay: 0.32s; }
+.w-motion .w-card.on > *:nth-child(6) { transition-delay: 0.40s; }
+.w-motion .w-card.on > *:nth-child(7) { transition-delay: 0.48s; }
+
+.w-motion .w-big { transition: opacity 0.4s ease, transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.w-motion .w-card:not(.on) .w-big { transform: translateY(26px) scale(0.92); }
+
+.w-motion .w-months div { transform: scaleY(0); transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.w-motion .w-card.on .w-months div { transform: none; }
+.w-motion .w-months div em { opacity: 0; transition: opacity 0.4s 0.9s; }
+.w-motion .w-card.on .w-months div em { opacity: 1; }
+
+/* Udgangspunktet hører hjemme her, ikke i grundreglen: uden .w-motion
+   bliver der aldrig sat transform: none, og så ville søjlerne stå
+   skaleret til nul for altid hos alle med reduceret bevægelse. */
+.w-motion .w-rows .r i { transform: scaleX(0); transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.w-motion .w-card.on .w-rows .r i { transform: none; }
+
+.w-motion .w-stamps span { transform: scale(0.5) rotate(-6deg); opacity: 0; transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.3s; }
+.w-motion .w-card.on .w-stamps span { transform: none; opacity: 1; }
+
+.w-motion .w-weeks i { transform: scaleY(0.2); transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.w-motion .w-card.on .w-weeks i { transform: none; }
+
+.w-motion .w-clock path { transform: scale(0); transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.w-motion .w-card.on .w-clock path { transform: none; }
+
+.w-motion .w-order { transition: opacity 0.5s, transform 0.8s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.w-motion .w-card:not(.on) .w-order { transform: translateY(32px) rotate(5deg); }
+
+.w-motion .w-receipt { transform: translateY(-20px); clip-path: inset(0 0 100% 0); transition: clip-path 1.4s steps(12) 0.4s, transform 1.4s steps(12) 0.4s; }
+.w-motion .w-card.on .w-receipt { transform: none; clip-path: inset(0 0 0 0); }
+
+.w-motion .w-card.on .w-confetti i { animation: wFall 2.6s cubic-bezier(0.3, 0.6, 0.5, 1) forwards; }
+@keyframes wFall {
+  0%   { opacity: 1; transform: translateY(0) rotate(0); }
+  100% { opacity: 0; transform: translateY(95vh) rotate(var(--rot)); }
+}
+
+.w-motion .w-card.on .w-dots i.c,
+.w-motion .w-card.on .w-dots i.g { animation: wPop 0.4s ease-out both; }
+@keyframes wPop { from { transform: scale(0); } }
+
+/* ---- TAL I TABELFORM ---- */
+.w-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.w-table th, .w-table td { text-align: left; padding: 13px 14px; border-bottom: 0.5px solid var(--border); vertical-align: top; }
+.w-table thead th {
+  font-size: var(--fs-label); font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-faint); border-bottom-color: var(--border-md);
+}
+.w-table td:nth-child(2) { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.w-table td:nth-child(3) { color: var(--text-faint); font-size: 14px; }
+.w-table tbody tr:last-child td { border-bottom: 0; }
+
+.w-method { margin: 0; padding-left: 22px; display: grid; gap: 9px; color: var(--text-muted); font-size: 15px; line-height: 1.55; }
+
+@media (max-width: 760px) {
+  .w-intro { padding: 40px 20px 28px; }
+  .w-table-wrap, .w-method-wrap, .w-cta-wrap { padding: 20px 20px 32px; }
+  /* Sidens faste bundnavigation er 71px høj (--bottom-nav-h sættes af
+     main.js). Uden pladsen her ville den dække afspillerens egen linje,
+     når man scroller scenen helt ned i bunden af skærmen. */
+  .w-stage {
+    height: min(82vh, 760px);
+    margin: 24px auto 28px;
+    padding: 0 14px var(--bottom-nav-h, 0px);
+  }
+  .w-card { padding: 18px 18px 16px; }
+  /* På telefon skifter man kort ved at swipe, ikke ved at trykke.
+     Sporet snapper allerede vandret, så knapperne er overflødige —
+     og de to største kliksmål lå lige oven på bundnavigationen. */
+  #wPrev, #wNext { display: none; }
+  .w-nav { justify-content: center; padding-top: 10px; }
+  .w-hint { display: block; font-size: 13px; opacity: 0.6; }
+  .w-table thead { display: none; }
+  .w-table tr { display: grid; gap: 2px; padding: 13px 0; border-bottom: 0.5px solid var(--border); }
+  .w-table td { border: 0; padding: 0; }
+  .w-table td:nth-child(2) { font-size: 22px; letter-spacing: -0.03em; }
+}
