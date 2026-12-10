@@ -205,7 +205,7 @@ $buildLines = [
   <link rel="canonical" href="https://zpolonius.dk/vibe">
 
   <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'WebPage', 'name' => 'Vibe-kode — Zacharias Polonius', 'url' => 'https://zpolonius.dk/vibe', 'inLanguage' => 'da', 'author' => ['@type' => 'Person', 'name' => 'Zacharias Polonius', 'url' => 'https://zpolonius.dk/']], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
-  <link rel="stylesheet" href="css/style.css?v=1.5.5">
+  <link rel="stylesheet" href="css/style.css?v=1.5.6">
   <link rel="stylesheet" href="css/vibe.css?v=1.0.0">
   <!-- Bevægelse slås kun til med JS og uden prefers-reduced-motion; ellers vises alt i sin endelige tilstand -->
   <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('vibe-motion');</script>
@@ -355,7 +355,7 @@ $buildLines = [
   <!-- SHARED FOOTER -->
   <footer id="global-footer" class="footer"></footer>
 
-  <script src="js/main.js?v=1.5.7"></script>
+  <script src="js/main.js?v=1.5.8"></script>
   <script src="js/vibe.js?v=1.0.0"></script>
 </body>
 </html>

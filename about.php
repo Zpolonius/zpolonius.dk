@@ -72,7 +72,7 @@ foreach ($faqs as $f) {
 }
 ?>
   <script type="application/ld+json"><?= json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
-  <link rel="stylesheet" href="css/style.css?v=1.5.5">
+  <link rel="stylesheet" href="css/style.css?v=1.5.6">
   <link rel="stylesheet" href="css/card-hand.css?v=1.0.0">
   <style>
     /* SPLIT HERO */
@@ -341,7 +341,7 @@ foreach ($faqs as $f) {
   
   <script src="js/card-hand.js?v=1.0.1"></script>
   
-  <script src="js/main.js?v=1.5.7"></script>
+  <script src="js/main.js?v=1.5.8"></script>
   <script>
     function esc(str) {
       if (!str) return '';

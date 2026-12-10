@@ -100,7 +100,7 @@ function createFakeEl(id = '', initialAttrs = {}) {
 }
 
 function extractIndexScript() {
-  const marker = '<script src="js/main.js?v=1.5.7"></script>';
+  const marker = '<script src="js/main.js?v=1.5.8"></script>';
   const idx = indexHtml.indexOf(marker);
   assert.ok(idx >= 0, 'main.js script-tag findes i index.html');
   const startTag = '<script>';
@@ -230,9 +230,9 @@ const EMPTY_DATA = {
 const flushPromises = () => new Promise(r => setTimeout(r, 20));
 
 // ---- 1. Statiske krav ----
-await check('index.html beholder style.css?v=1.5.5 og main.js?v=1.5.7', () => {
-  assert.match(indexHtml, /css\/style\.css\?v=1\.5\.5/);
-  assert.match(indexHtml, /js\/main\.js\?v=1\.5\.7/);
+await check('index.html beholder style.css?v=1.5.6 og main.js?v=1.5.8', () => {
+  assert.match(indexHtml, /css\/style\.css\?v=1.5.6/);
+  assert.match(indexHtml, /js\/main\.js\?v=1.5.8/);
 });
 
 await check('initGlobalBento() i js/main.js genbruger loadContentData() i stedet for duplikeret fetch', () => {

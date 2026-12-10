@@ -76,8 +76,8 @@ check('forsidens #projectsSection overskrift er "Projekter" (ikke "Business Case
 });
 
 check('vigtige cache-busters og URL-struktur er bevaret', () => {
-  assert.match(indexHtml, /css\/style\.css\?v=1\.5\.5/);
-  assert.match(indexHtml, /js\/main\.js\?v=1\.5\.7/);
+  assert.match(indexHtml, /css\/style\.css\?v=1.5.6/);
+  assert.match(indexHtml, /js\/main\.js\?v=1.5.8/);
 });
 
 // ---- 2. initActiveNav() med fake DOM ----

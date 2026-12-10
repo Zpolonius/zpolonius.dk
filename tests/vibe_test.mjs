@@ -137,8 +137,8 @@ const pages = [];
 for (const f of fs.readdirSync(root)) {
   if (/\.(php|html)$/.test(f) && f !== 'admin.html') pages.push(f);
 }
-const STYLE_VERSION = '1.5.5';
-const MAIN_VERSION = '1.5.7';
+const STYLE_VERSION = '1.5.6';
+const MAIN_VERSION = '1.5.8';
 let bad = [];
 for (const f of pages) {
   const src = rd(f);

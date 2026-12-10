@@ -82,7 +82,7 @@ foreach (is_array($W['method'] ?? null) ? $W['method'] : [] as $line) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1.5.5">
+  <link rel="stylesheet" href="css/style.css?v=1.5.6">
   <link rel="stylesheet" href="css/wrapped.css?v=1.0.0">
   <!-- Bevægelse slås kun til med JS og uden prefers-reduced-motion -->
   <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('w-motion');</script>
@@ -342,7 +342,7 @@ foreach (is_array($W['method'] ?? null) ? $W['method'] : [] as $line) {
   <footer id="global-footer" class="footer"></footer>
 
   <script type="application/json" id="wrapped-data"><?= json_encode($W, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
-  <script src="js/main.js?v=1.5.7"></script>
+  <script src="js/main.js?v=1.5.8"></script>
   <script src="js/wrapped.js?v=1.0.0"></script>
 </body>
 </html>
