@@ -187,8 +187,13 @@ function loadDeferredContent() {
     const title = container.getAttribute('data-title');
 
     if (type === 'spotify') {
+      const cover = container.getAttribute('data-cover');
+      const coverImg = cover
+        ? `<img class="facade-cover-bg" src="${esc(cover)}" alt="" aria-hidden="true" loading="lazy" decoding="async">`
+        : '';
       container.innerHTML = `
-        <button type="button" class="spotify-facade" onclick="activateSpotify(this)" aria-label="Indlæs og afspil Spotify-podcast">
+        <button type="button" class="spotify-facade" aria-label="Indlæs og afspil Spotify-podcast"${cover ? ' data-has-cover' : ''} onclick="activateSpotify(this)">
+          ${coverImg}
           <span class="facade-content">
             <span class="facade-play-btn">
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>

@@ -84,14 +84,14 @@
 
   <!-- Resource Prioritization -->
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" as="style">
-  <link rel="preload" href="css/style.css?v=1.5.5" as="style">
+  <link rel="preload" href="css/style.css?v=1.5.6" as="style">
 
   <!-- Preconnect for faster font loading -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=1.5.5">
+  <link rel="stylesheet" href="css/style.css?v=1.5.6">
 
   <link rel="stylesheet" href="css/card-hand.css?v=1.0.0">
   <style>
@@ -1031,11 +1031,18 @@
   <!-- PODCAST / INDSIGTER -->
   <div id="mediaSection" data-reveal>
     <div class="section-header">
-      <h2 class="section-title">Podcast: "Hvorfor levering ødelægger konverteringen"</h2>
+      <h2 class="section-title">Podcasts</h2>
     </div>
-    <div class="media-container" style="background: var(--bg-card); border: 0.5px solid var(--border-md); padding: 16px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin: 0 20px 40px 20px; transition: border-color 0.3s; min-height: 184px;">
-      <div class="deferred-content" data-type="spotify" data-src="https://open.spotify.com/embed/episode/1IMoB5xodoIzsVIgDosrv0?utm_source=generator&theme=0" data-title="Spotify Podcast Episode: Vibe Coding & AI">
-        <!-- Injected by JS -->
+    <div class="podcast-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin: 0 20px 40px 20px;">
+      <div class="media-container" style="background: var(--bg-card); border: 0.5px solid var(--border-md); padding: 16px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: border-color 0.3s; min-height: 184px; min-width: 0;">
+        <div class="deferred-content" data-type="spotify" data-src="https://open.spotify.com/embed/episode/5IzkZQCj5fwJn1g5eGykF0?utm_source=generator&theme=0" data-title="Fra checkout til AI: Hvad får kunden til at vælge dig?" data-cover="assets/podcasts/fra-checkout-til-ai.jpg">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+      <div class="media-container" style="background: var(--bg-card); border: 0.5px solid var(--border-md); padding: 16px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: border-color 0.3s; min-height: 184px; min-width: 0;">
+        <div class="deferred-content" data-type="spotify" data-src="https://open.spotify.com/embed/episode/1IMoB5xodoIzsVIgDosrv0?utm_source=generator&theme=0" data-title="Hvorfor levering ødelægger konverteringen" data-cover="assets/podcasts/levering-konvertering.jpg">
+          <!-- Injected by JS -->
+        </div>
       </div>
     </div>
   </div>
@@ -1091,7 +1098,7 @@
 
   <script src="js/card-hand.js?v=1.0.1"></script>
 
-  <script src="js/main.js?v=1.5.7"></script>
+  <script src="js/main.js?v=1.5.8"></script>
   <script>
     // Sikkerheds-funktioner
     function esc(str) {
